@@ -3,10 +3,12 @@
 "use strict";
 const SB='https://lxmbtbdotdeqgpmyxcoe.supabase.co';
 const KEY='sb_publishable_9nzNgWFYvZbX2RykHx5nwQ_ZcGSjpKt';
-const PK='zaino_profilo_v1';
+const PK=()=>'zaino_online_'+PL.cur;
 const SITE='https://fandelfanta.github.io/zaino-in-spalla/';
-let ME=null;try{ME=JSON.parse(localStorage.getItem(PK)||'null')}catch(e){}
-const saveMe=()=>{try{ME?localStorage.setItem(PK,JSON.stringify(ME)):localStorage.removeItem(PK)}catch(e){}};
+let ME=null;
+function loadMe(){ME=null;try{ME=JSON.parse(localStorage.getItem(PK())||'null')}catch(e){}}
+loadMe();
+const saveMe=()=>{try{ME?localStorage.setItem(PK(),JSON.stringify(ME)):localStorage.removeItem(PK())}catch(e){}};
 
 async function rpc(fn,args){
  let r;try{r=await fetch(`${SB}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})})}
@@ -97,7 +99,7 @@ async function share(code,name){
 
 /* ---------- profilo ---------- */
 function profile(edit){
- let av=(ME&&ME.avatar)||AVATARS[Math.random()*AVATARS.length|0],g=SAVE.g||'f';
+ let av=(ME&&ME.avatar)||SAVE.avatar||AVATARS[Math.random()*AVATARS.length|0],g=SAVE.g||'f';
  const b=screen(edit?'✏️ Il mio profilo':'🎒 Crea il tuo profilo',()=>edit?go(hub):go(home),`
   <div class="card"><h3>Come ti chiamano gli amici?</h3>
    <input class="sf-input" id="nick" maxlength="16" placeholder="Soprannome" value="${esc((ME&&ME.nick)||SAVE.name||'')}" autocomplete="off">
@@ -114,7 +116,7 @@ function profile(edit){
   e.target.disabled=true;
   try{if(edit){await rpc('update_profile',auth({p_nick:nick,p_avatar:av}));ME.nick=nick;ME.avatar=av}
    else{ME=await rpc('register',{p_nick:nick,p_avatar:av})}
-   saveMe();SAVE.g=g;if(!SAVE.name)SAVE.name=nick;save();SFX.ok();
+   saveMe();SAVE.g=g;SAVE.name=nick;SAVE.avatar=av;save();SFX.ok();
    const pend=sessionStorage.getItem('zaino_join');if(pend){sessionStorage.removeItem('zaino_join');go(joinScreen,pend)}else go(hub)}
   catch(x){er.innerHTML=errBox(errMsg(x));e.target.disabled=false}};
  const d=b.querySelector('#del');if(d)d.onclick=async()=>{if(!confirm('Vuoi cancellare il profilo? Spariranno i tuoi punti dalle classifiche delle squadre.'))return;
@@ -232,7 +234,7 @@ async function finish(G){
 function xp(G){if(!ME||!G.score)return;rpc('add_xp',auth({p_points:Math.round(G.score),p_mode:G.cfg.w+'/'+G.cfg.mode})).catch(()=>{})}
 
 window.SFIDE={
- home:hub,finish,xp,
+ home:hub,finish,xp,reload:loadMe,
  homeCard(){return `<button class="world sfide" onclick="SFX.tap();go(SFIDE.home)"><span class="wico">🏆</span><span class="tx"><b>Sfide</b><small>${ME?esc(ME.avatar+' '+ME.nick)+' · squadre e classifiche':'Gioca con cugini e amici!'}</small></span></button>`}
 };
 

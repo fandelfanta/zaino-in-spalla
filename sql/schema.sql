@@ -90,6 +90,7 @@ language plpgsql security definer set search_path = public as $$
 begin
   perform _me(p_id, p_token);
   delete from players where id = p_id;
+  delete from squads s where not exists (select 1 from members m where m.squad_id = s.id);
 end $$;
 
 -- ---------- squadre ----------
