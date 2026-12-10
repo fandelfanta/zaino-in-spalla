@@ -839,7 +839,7 @@ function playerForm(pid,first){
   <div class="card"><h3>Come ti chiami?</h3><input class="sf-input" id="nick" maxlength="16" placeholder="Nome o soprannome" value="${esc(data.name||'')}" autocomplete="off"></div>
   <div class="card"><h3>Scegli il tuo animale</h3><div class="sf-avgrid">${AVS.map(a=>`<button data-a="${a}" class="${a===av?'on':''}">${a}</button>`).join('')}</div></div>
   <div class="card"><h3>Sei…</h3><div class="sf-gender"><button data-g="f" class="${g==='f'?'on':''}">👧 un'esploratrice</button><button data-g="m" class="${g==='m'?'on':''}">👦 un esploratore</button></div></div>
-  <div class="row"><button class="btn green" id="ok">${isNew?'🚀 Inizia a giocare':'💾 Salva'}</button></div>
+  <div class="row"><button class="btn green" id="ok">${isNew||first?'🚀 Inizia a giocare':'💾 Salva'}</button></div>
   ${!isNew&&PL.list.length>1?'<div class="row" style="margin-top:22px"><button class="btn white small" id="del">🗑️ Elimina questo giocatore</button></div>':''}</div></div>`;
  app.querySelector('#back').onclick=()=>go(first?home:players);
  app.querySelectorAll('.sf-avgrid button').forEach(x=>x.onclick=()=>{SFX.tap();av=x.dataset.a;app.querySelectorAll('.sf-avgrid button').forEach(y=>y.classList.toggle('on',y===x))});
