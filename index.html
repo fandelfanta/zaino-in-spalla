@@ -51,7 +51,7 @@ h2{margin:0 0 14px;font-size:clamp(26px,4.4vw,36px);font-weight:900;color:#fff;t
 .bar{height:14px;background:#e8eef6;border-radius:99px;overflow:hidden;margin:6px 0 4px}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--yellow),var(--orange));border-radius:99px;transition:width .8s}
 .rankbox small{color:var(--soft);font-weight:700}
-.worlds{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.worlds{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
 .world{border:0;border-radius:28px;padding:26px 18px;color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 8px 0 rgba(0,0,0,.18);transition:transform .1s;position:relative;overflow:hidden}
 .world:active{transform:translateY(5px) scale(.99)}
 .world b{font-size:34px;font-weight:900;text-shadow:0 3px 0 rgba(0,0,0,.15)}
@@ -60,8 +60,11 @@ h2{margin:0 0 14px;font-size:clamp(26px,4.4vw,36px);font-weight:900;color:#fff;t
 .world.it{background:linear-gradient(150deg,#34c97a,#1f9f5b)}
 .world.eu{background:linear-gradient(150deg,#5a8dff,#3a5fe0)}
 .world.mo{background:linear-gradient(150deg,#b07bff,#7a4fe0)}
+.worlds.conts{grid-template-columns:repeat(3,1fr);gap:12px}
+.worlds.conts .world{padding:16px 10px;border-radius:22px}.worlds.conts .world b{font-size:22px}.worlds.conts .world small{font-size:14px}
+.worlds.conts .wico{width:auto;height:auto;font-size:48px}
 .world .wico img{width:100px;border-radius:10px;box-shadow:0 4px 0 rgba(0,0,0,.2)}
-@media (max-width:700px){.worlds{grid-template-columns:1fr}}
+@media (max-width:700px){.worlds{grid-template-columns:1fr}.worlds.conts{grid-template-columns:1fr 1fr}}
 /* menu modi */
 .topnav{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 .topnav h2{margin:0}
@@ -472,13 +475,15 @@ function home(){
   <div class="worlds">
    <button class="world it" data-w="it"><span class="wico"><img src="${flagURL('IT')}" alt=""></span><b>Italia</b><small>Province e regioni</small></button>
    <button class="world eu" data-w="eu"><span class="wico">🌍</span><b>Europa</b><small>Nazioni, capitali e bandiere</small></button>
-   <button class="world mo" data-w="mo"><span class="wico">🌐</span><b>Mondo</b><small>Tutti i continenti</small></button>
   </div>
+  <h2 style="margin:6px 0 -6px;text-align:center">🧭 Il giro del mondo</h2>
+  <div class="worlds conts">${Object.keys(CN).map(k=>`<button class="world ct" data-w="${k}" style="background:${CN[k].bg}"><span class="wico">${CN[k].ico}</span><b>${CN[k].short}</b><small>${CN[k].sub}</small></button>`).join('')}
+   <button class="world mo" data-w="mo"><span class="wico">🌐</span><b>Mondo intero</b><small>Tutti insieme!</small></button></div>
   ${window.SFIDE?SFIDE.homeCard():''}
   <div class="row"><button class="btn white" id="pass">🛂 Il mio passaporto · ${stampCount()} timbri</button><button class="btn white" id="mute">${SAVE.mute?'🔇 Suoni spenti':'🔊 Suoni accesi'}</button></div>
  </div></div>`;
  requestAnimationFrame(()=>{const b=app.querySelector('.bar i');if(b)b.style.width=r.pct+'%'});
- app.querySelectorAll('.world[data-w]').forEach(b=>b.onclick=()=>{SFX.tap();const w=b.dataset.w;if(w!=='mo')return go(world,w);b.querySelector('small').textContent='⏳ Carico il mondo…';loadMondo().then(()=>go(world,'mo')).catch(()=>{b.querySelector('small').textContent='Non riesco a caricarlo, riprova'})});
+ app.querySelectorAll('.world[data-w]').forEach(b=>b.onclick=()=>{SFX.tap();const w=b.dataset.w;if(w!=='mo'&&!CN[w])return go(world,w);b.querySelector('small').textContent='⏳ Carico…';loadMondo().then(()=>go(world,w)).catch(()=>{b.querySelector('small').textContent='Non riesco a caricarlo, riprova'})});
  app.querySelector('#hello').onclick=()=>{SFX.tap();go(players)};
  app.querySelector('#mute').onclick=()=>{SAVE.mute=!SAVE.mute;save();home();SFX.tap()};
  app.querySelector('#pass').onclick=()=>{SFX.tap();go(passport)};
@@ -503,12 +508,21 @@ const MODES={
   {id:'capitali',ico:'🏛️',c:'#fff1d6',t:'Capitali del mondo',d:'Da Tokyo a Buenos Aires'},
   {id:'bandiere',ico:'🚩',c:'#efe8ff',t:'Bandiere del mondo',d:'Tutte le bandiere della Terra'},
   {id:'sfida',ico:'🌟',c:'#e0f7f7',t:'Giro del mondo',d:'Un po\' di tutto, 15 domande!'}]};
-function bestFor(w,mode){let b=0;for(const k in SAVE.best)if(k.startsWith(w+'|'+mode+'|'))b=Math.max(b,SAVE.best[k]);return b}
+const CN={AF:{n:'Africa',short:'Africa',ico:'🦁',art:"l'Africa",sub:'54 nazioni',bg:'linear-gradient(150deg,#ffb84d,#f08a24)'},
+ AS:{n:'Asia',short:'Asia',ico:'🐼',art:"l'Asia",sub:'48 nazioni',bg:'linear-gradient(150deg,#ff7d8f,#e0435a)'},
+ NA:{n:'America del Nord e Centrale',short:'Nord America',ico:'🗽',art:"il Nord America",sub:'con Centro America e Caraibi',bg:'linear-gradient(150deg,#4fc7e8,#1f97c4)'},
+ SA:{n:'America del Sud',short:'Sud America',ico:'🦜',art:"il Sud America",sub:'12 nazioni',bg:'linear-gradient(150deg,#6fd67a,#2fa14a)'},
+ OC:{n:'Oceania',short:'Oceania',ico:'🦘',art:"l'Oceania",sub:'14 nazioni',bg:'linear-gradient(150deg,#41d1c0,#13a08f)'}};
+const wOf=cfg=>cfg.w==='mo'&&CN[cfg.area]?cfg.area:cfg.w;
+function modesOf(w){if(!CN[w])return MODES[w];const c=CN[w];
+ return MODES.mo.map(m=>Object.assign({},m,{t:{esplora:'Esplora '+c.art,trova:'Trova la nazione',nazione:'Che nazione è?',capitali:'Capitali',bandiere:'Bandiere',sfida:'Grande sfida'}[m.id],
+  d:{esplora:'Tocca una nazione: nome, capitale e bandiera',trova:'Toccala sulla mappa',nazione:'Riconosci quella colorata',capitali:'Ogni nazione ha la sua capitale',bandiere:'Abbina bandiere e nazioni',sfida:"Un po' di tutto, 15 domande!"}[m.id]}))}
+function bestFor(w,mode){const pre=CN[w]?`mo|${mode}|${w}|`:w==='mo'?`mo|${mode}|Tutto il mondo|`:`${w}|${mode}|`;let b=0;for(const k in SAVE.best)if(k.startsWith(pre))b=Math.max(b,SAVE.best[k]);return b}
 
 function world(w){
- const ms=MODES[w];
+ const ms=modesOf(w);
  app.innerHTML=`<div class="screen">${clouds()}<div class="wrap" style="z-index:1">
-  <div class="topnav"><button class="iconbtn" id="back">←</button><h2>${{it:'Italia',eu:'Europa',mo:'Mondo'}[w]}</h2></div>
+  <div class="topnav"><button class="iconbtn" id="back">←</button><h2>${CN[w]?CN[w].ico+' '+CN[w].n:{it:'Italia',eu:'Europa',mo:'🌐 Mondo intero'}[w]}</h2></div>
   <div class="modes">${ms.map(m=>`<button class="mode" data-m="${m.id}"><span class="mi" style="background:${m.c}">${m.ico}</span><span><b>${m.t}</b><small>${m.d}</small>
    ${m.id!=='esplora'?`<span class="st">${starsTxt(bestFor(w,m.id))}</span>`:''}</span></button>`).join('')}</div></div></div>`;
  app.querySelector('#back').onclick=()=>go(home);
@@ -534,17 +548,14 @@ const DESC={
  sfida:{facile:'20 nazioni',medio:'39 nazioni',difficile:'tutte le 47 nazioni'}};
 
 function setup(w,mode){
- const M=MODES[w].find(m=>m.id===mode);
+ const M=modesOf(w).find(m=>m.id===mode);
  const top=`<div class="topnav"><button class="iconbtn" id="back">←</button><h2>${M.ico} ${M.t}</h2></div>`;
  const wire=(area)=>{app.querySelector('#back').onclick=()=>go(world,w);
-  app.querySelectorAll('.diff').forEach(b=>b.onclick=()=>{if(b.disabled)return;SFX.tap();const cfg={w,mode,diff:b.dataset.d,area:area()};
+  app.querySelectorAll('.diff').forEach(b=>b.onclick=()=>{if(b.disabled)return;SFX.tap();const cfg={w:CN[w]?'mo':w,mode,diff:b.dataset.d,area:area()};
    if(mode==='puzzle'||mode==='regioni')go(puzzle,cfg);else go(quiz,cfg)})};
- if(w==='mo'){let sel='Tutto il mondo';
-  app.innerHTML=`<div class="screen">${clouds()}<div class="wrap" style="z-index:1">${top}
-   <div class="card"><h3>Quale parte del mondo?</h3><div class="chips">${Object.keys(CONT).map(a=>`<button class="chip big ${a===sel?'on':''}" data-a="${a}">${CONT[a]}${bestArea(w,mode,a)}</button>`).join('')}</div></div>
-   <div class="card"><h3>Scegli il livello</h3><div id="dd"></div></div></div></div>`;
-  const dd=app.querySelector('#dd');const draw=()=>{dd.innerHTML=diffButtons(w,mode,sel,DESC_MO);wire(()=>sel)};draw();
-  app.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{SFX.tap();sel=c.dataset.a;app.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));draw()});return}
+ if(w==='mo'||CN[w]){const area=CN[w]?w:'Tutto il mondo';
+  app.innerHTML=`<div class="screen">${clouds()}<div class="wrap" style="z-index:1">${top}<div class="card"><h3>Scegli il livello</h3>${diffButtons('mo',mode,area,DESC_MO)}</div></div></div>`;
+  wire(()=>area);return}
  if(w==='eu'||mode==='regioni'){
   app.innerHTML=`<div class="screen">${clouds()}<div class="wrap" style="z-index:1">${top}<div class="card"><h3>Scegli il livello</h3>${diffButtons(w,mode,'-',DESC[mode])}</div></div></div>`;
   wire(()=>'-');return}
@@ -608,7 +619,7 @@ function timeBonus(t0,secs){const s=(performance.now()-t0)/1000;return Math.max(
    QUIZ (tocca la mappa / scegli la risposta)
    ========================================================= */
 function buildEU(cfg){
- const lv=EULV[cfg.diff];const set=CDS.c.filter(c=>c.lv<=lv&&inArea(c,cfg)).map(c=>c.id);const n=cfg.n||(cfg.mode==='sfida'?15:10);
+ const lv=EULV[cfg.diff];const set=CDS.c.filter(c=>c.lv<=lv&&inArea(c,cfg)).map(c=>c.id);const n=cfg.n||Math.min(cfg.mode==='sfida'?15:10,Math.max(6,set.length));
  const kinds={trova:['trova'],nazione:['nazione'],nazioni:['trova','nazione'],
   capitali:{facile:['capA'],medio:['capA','capA','capB'],difficile:['capA','capB','capC']}[cfg.diff],
   bandiere:{facile:['flagA'],medio:['flagA','flagA','flagB'],difficile:['flagA','flagB','flagC']}[cfg.diff],
@@ -660,7 +671,7 @@ function quiz(cfg){
   m=mapItaly(L.mapbox,{home,on:p=>ids.has(p.id),regOutline:areaRegs(cfg.area)});
 }
  L.bindZoom(m);CUR={destroy(){m.destroy()}};
- L.quit.onclick=()=>cfg.challenge&&window.SFIDE?go(SFIDE.home):go(world,cfg.w);
+ L.quit.onclick=()=>cfg.challenge&&window.SFIDE?go(SFIDE.home):go(world,wOf(cfg));
  const name=id=>isEU?CTRY[id].n:PROV[id].n;
  const secs=20;let q,tries,t0,locked;
  function learn(id){if(isEU){const c=CTRY[id];return `<div class="learn"><img src="${flagURL(id)}" alt=""><div>${esc(c.n)}<small>Capitale: ${esc(c.cap)}</small></div></div>`}
@@ -788,7 +799,7 @@ function finish(G){
  app.querySelectorAll('.stars span').forEach((s,i)=>{if(i<stars)later(()=>{s.classList.add('on');SFX.pick()},400+i*350)});
  later(()=>{if(stars>=2){SFX.win();confetti()}},400+stars*350);
  app.querySelector('#again').onclick=()=>go(cfg.mode==='puzzle'||cfg.mode==='regioni'?puzzle:quiz,cfg);
- app.querySelector('#menu').onclick=()=>go(world,cfg.w);
+ app.querySelector('#menu').onclick=()=>go(world,wOf(cfg));
 }
 
 /* =========================================================
@@ -797,7 +808,7 @@ function finish(G){
 function esplora(w){
  const L=gameLayout();app.querySelector('.prog').style.visibility='hidden';app.querySelector('.score').remove();app.querySelector('.streak').remove();L.timer.remove();
  L.quit.onclick=()=>go(world,w);
- const isEU=w!=='it';if(isEU)useDS(w);const m=isEU?mapEurope(L.mapbox,{}):mapItaly(L.mapbox,{regOutline:IT.reg.map(r=>r.n)});
+ const area=CN[w]?w:null,isEU=w!=='it';if(isEU)useDS(area?'mo':w);const m=isEU?mapEurope(L.mapbox,{home:area?areaBox({w:'mo',area}):null}):mapItaly(L.mapbox,{regOutline:IT.reg.map(r=>r.n)});
  L.bindZoom(m);CUR={destroy(){m.destroy()}};
  L.ptext.innerHTML=isEU?'Tocca una nazione '+(w==='mo'?'🌐':'🌍'):'Tocca una provincia 🇮🇹';
  let names=false;
