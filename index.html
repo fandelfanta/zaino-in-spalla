@@ -393,10 +393,10 @@ class MapView{
  show(b,anim){this.box=b;const t=this.fit(b);if(!t)return;if(!anim||!this.v){this.v=t;this.apply();return}
   const f=Object.assign({},this.v),t0=performance.now(),D=550,me=this;cancelAnimationFrame(this.raf);
   (function st(n){let k=Math.min(1,(n-t0)/D);k=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;me.v={x:f.x+(t.x-f.x)*k,y:f.y+(t.y-f.y)*k,w:f.w+(t.w-f.w)*k,h:f.h+(t.h-f.h)*k};me.apply();if(k<1)me.raf=requestAnimationFrame(st)})(t0)}
- focus(id,minPx){const it=this.items[id];if(!it||!it.b)return;if(!this.v)this.show(this.home,false);if(!this.v)return;const b=it.b,r=this.rect(),upp=this.upp();
+ focus(id,minPx){const it=this.items[id];if(!it||!it.b)return;if(!this.v)this.show(this.home,false);if(!this.v)return;const b=it.b,r=this.rect(),hf=this.fit(this.home),upp=hf?hf.w/(r.width||1):this.upp();
   const sz=Math.max(b[2]-b[0],b[3]-b[1])/upp;
   if(sz<(minPx||40)){const cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2,hb=this.home,span=Math.max((hb[2]-hb[0])/5,(b[2]-b[0])*6,40);this.show([cx-span/2,cy-span/2,cx+span/2,cy+span/2],true)}
-  else if(!this.visible(b))this.show(this.home,true)}
+  }
  visible(b){const v=this.v;return b[0]>=v.x&&b[1]>=v.y&&b[2]<=v.x+v.w&&b[3]<=v.y+v.h}
  upp(){if(!this.v)return 1;const r=this.rect();return this.v.w/(r.width||1)}
  apply(){const v=this.v;this.svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${v.h}`);this.upd()}
@@ -667,7 +667,10 @@ function quiz(cfg){
   const p=PROV[id];return `<div class="learn"><span class="plate mid"><span class="eu">I</span><span class="code">${p.id}</span></span><div>${esc(p.n)}<small>${esc(p.r)}${REG[p.r]&&REG[p.r].cap===p.n?' · capoluogo di regione':''}</small></div></div>`}
  function reveal(id,good){m.cls(id,'hl',false);m.cls(id,good?'good':'hint',true);
   if(isEU){const c=CTRY[id];m.pin(c.cp[0],c.cp[1],c.cap);m.label(id,c.n,{pt:c.m?[c.p[0],c.p[1]+14*m.upp()]:c.p})}else m.label(id,PROV[id].n);
-  m.focus(id,30);L.panel.insertAdjacentHTML('beforeend',learn(id))}
+  zoomTo(id);L.panel.insertAdjacentHTML('beforeend',learn(id))}
+ function zoomTo(id){const it=m.items[id];if(!it||!it.b)return;const b=it.b,h=m.home,hw=h[2]-h[0],hh=h[3]-h[1];
+  const w=Math.min(Math.max((b[2]-b[0])*2.4,hw/6),hw),hg=Math.min(Math.max((b[3]-b[1])*2.4,hh/6),hh);
+  const c=it.p||[(b[0]+b[2])/2,(b[1]+b[3])/2];m.show([c[0]-w/2,c[1]-hg/2,c[0]+w/2,c[1]+hg/2],true)}
  function cleanup(){if(!q)return;m.cls(q.ans,'hl',false);m.cls(q.ans,'hint',false);m.cls(q.ans,'good',false);m.clearFx();m.clearLabels();
   for(const k in m.items){m.cls(k,'bad',false)}}
  function next(){cleanup();if(G.i>=G.total)return finish(G);q=qs[G.i];tries=0;locked=false;progress(G,L);
@@ -678,8 +681,8 @@ function quiz(cfg){
   if(q.type==='tap'){const maxT=cfg.tries||DIFF[cfg.diff].tries;L.panel.innerHTML=`<div class="hintbox">👆 Tocca sulla mappa<br><span class="hearts">${'❤️'.repeat(maxT)}</span><br><small>Puoi ingrandire con due dita</small></div>`}
   else{L.panel.innerHTML=`<div class="opts ${q.flags?'flags':''}">${q.opts.map(o=>`<button class="opt" data-id="${o.id}">${o.html}</button>`).join('')}</div>`;
    L.panel.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answerOpt(b))}
+  if(m.box!==m.home)m.show(m.home,true);
   if(q.hl){m.focus(q.hl,34);if(!isEU||CTRY[q.hl].m)m.ring(m.items[q.hl].p[0],m.items[q.hl].p[1],CTRY[q.hl]&&CTRY[q.hl].m?20:0)}
-  else if(m.box!==m.home)m.show(m.home,true);
   if(cfg.diff==='difficile')t0=startTimer(L,secs);else t0=performance.now()}
  function done(id,ok){locked=true;G.i++;G.ms+=Math.round(performance.now()-t0);if(ok&&!tries)G.correct++;progress(G,L);L.timer.innerHTML='';
   if(ok&&isEU&&q.stamp)addStamp(id,q.stamp);

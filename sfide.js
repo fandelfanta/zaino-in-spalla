@@ -19,7 +19,8 @@ async function rpc(fn,args){
 const auth=a=>Object.assign({p_id:ME.id,p_token:ME.token},a||{});
 const ERR={OFFLINE:'Serve internet per le sfide 📶',PROFILO_NON_VALIDO:'Il tuo profilo non esiste più: creane uno nuovo.',CODICE_SBAGLIATO:'Codice sbagliato: controlla le lettere 🔍',
  SQUADRA_PIENA:'Questa squadra è al completo.',TENTATIVI_FINITI:'Hai già usato i 3 tentativi di questa settimana!',TROPPE_SQUADRE:'Hai già creato 5 squadre.',
- NON_SEI_NELLA_SQUADRA:'Non fai più parte di questa squadra.'};
+ NON_SEI_NELLA_SQUADRA:'Non fai più parte di questa squadra.',TROPPI_DUELLI:'Hai lanciato tanti duelli oggi: riprova domani!',
+ DUELLO_NON_VALIDO:'Questo duello non è più valido.',GIA_GIOCATO:'Hai già giocato questo duello.'};
 function errMsg(e){const m=String(e&&e.message||'');for(const k in ERR)if(m.includes(k)){if(k==='PROFILO_NON_VALIDO'){ME=null;saveMe()}return ERR[k]}return 'Qualcosa non ha funzionato, riprova tra poco.'}
 
 const AVATARS=['🦊','🐼','🐯','🦁','🐨','🐸','🐵','🦄','🐙','🐧','🦉','🐢','🐬','🦖','🐝','🦋','🐱','🐶','🐰','🐻','🐲','🦜','🐳','🦔'];
@@ -127,8 +128,8 @@ function profile(edit){
 async function hub(){
  if(!ME)return profile(false);
  const b=screen('🏆 Sfide',()=>go(home));
- let st,sq;
- try{[st,sq]=await Promise.all([rpc('weekly_status',auth()),rpc('my_squads',auth())])}
+ let st,sq,du;
+ try{[st,sq,du]=await Promise.all([rpc('weekly_status',auth()),rpc('my_squads',auth()),rpc('my_duels',auth())])}
  catch(e){if(!ME)return profile(false);b.innerHTML=offlineCard(e);wireRetry(()=>go(hub));return}
  const th=themeOf(st.week),left=st.max-st.used;
  const ends=new Date(st.ends);const days=Math.max(0,Math.ceil((ends-Date.now())/864e5));
@@ -139,7 +140,8 @@ async function hub(){
    ${st.best?`<span class="sf-best">⭐ Il tuo migliore: ${st.best.correct}/${st.best.total} in ${mmss(st.best.ms)}</span>`:''}
    <span class="sf-best">🎟️ Tentativi rimasti: ${left}</span><br>
    <button class="btn white" id="play" ${left<=0?'disabled style="opacity:.5"':''}>${left<=0?'Tentativi finiti, ci vediamo lunedì!':st.used?'🔁 Riprova la sfida':'▶️ Gioca la sfida!'}</button></div>
-  <div class="card"><h3>👫 Le mie squadre</h3><div class="sf-list">${sq.length?sq.map(s=>`<button class="sf-squad" data-id="${s.id}"><span style="font-size:30px">${s.owner?'👑':'🏳️'}</span><span>${esc(s.name)}<small>${s.count} ${s.count==1?'giocatore':'giocatori'} · codice ${s.code}</small></span><span class="go">›</span></button>`).join('')
+  ${duelCard(du,sq)}
+  <div class="card"><h3>👫 Le mie squadre</h3><div class="sf-list">${sq.length?sq.map(s=>`<button class="sf-squad" data-id="${s.id}"><span style="font-size:30px">${s.owner?'🚩':'🏳️'}</span><span>${esc(s.name)}<small>${s.count} ${s.count==1?'giocatore':'giocatori'} · codice ${s.code}</small></span><span class="go">›</span></button>`).join('')
    :'<p class="sf-note" style="margin:0 0 6px">Non sei ancora in una squadra. Creane una e invita cugini e compagni, oppure entra con un codice!</p>'}</div>
    <div class="row" style="margin-top:12px"><button class="btn green small" id="new">➕ Crea una squadra</button><button class="btn small" id="join">🔑 Entra con un codice</button></div></div>`;
  b.querySelector('#edit').onclick=()=>{SFX.tap();go(profile,true)};
@@ -147,7 +149,37 @@ async function hub(){
  b.querySelector('#new').onclick=()=>{SFX.tap();go(newSquad)};
  b.querySelector('#join').onclick=()=>{SFX.tap();go(joinScreen,'')};
  b.querySelectorAll('.sf-squad').forEach(x=>x.onclick=()=>{SFX.tap();go(board,x.dataset.id,'week')});
+ b.querySelectorAll('[data-duel]').forEach(x=>x.onclick=()=>playDuel(x));
+ const dg=b.querySelector('#duelgo');if(dg)dg.onclick=()=>{SFX.tap();sq.length===1?go(board,sq[0].id,'week'):b.querySelector('.sf-squad').scrollIntoView({behavior:'smooth'})};
 }
+
+/* ---------- duelli ---------- */
+const DN=10;
+function duelCard(du,sq){
+ const row=d=>{const th=THEMES[d.theme]||THEMES[0];const who=`${esc(d.avatar)} ${esc(d.nick)}`;
+  if(d.stato==='tocca')return `<div class="sf-row" style="background:#fff1d6"><span class="av">⚔️</span><span>${who} ti sfida!<small style="display:block;color:var(--soft);font-size:14px">${th.ico} ${esc(th.t)}</small></span><button class="btn green small" style="margin-left:auto" data-duel="${d.id}" data-th="${d.theme}">Gioca ▶</button></div>`;
+  if(d.stato==='attesa')return `<div class="sf-row wait"><span class="av">⏳</span><span>Aspetti ${who}<small style="display:block;font-size:14px">${th.ico} ${esc(th.t)} · tu ${d.my_correct}/${DN}</small></span></div>`;
+  if(d.stato==='scaduto')return `<div class="sf-row wait"><span class="av">⌛</span><span>Duello con ${who} non finito</span></div>`;
+  const res=d.winner==='io'?'🏆 Hai vinto':d.winner==='altro'?'😅 Ha vinto':'🤝 Pareggio';
+  return `<div class="sf-row ${d.winner==='io'?'me':''}"><span class="av">${d.winner==='io'?'🏆':d.winner==='altro'?'🥈':'🤝'}</span><span>${res} ${d.winner==='altro'?who:'contro '+who}<small style="display:block;color:var(--soft);font-size:14px">${th.ico} ${esc(th.t)}</small></span><span class="val">${d.my_correct} – ${d.his_correct}</span></div>`};
+ const todo=du.filter(d=>d.stato==='tocca'),rest=du.filter(d=>d.stato!=='tocca').slice(0,6);
+ return `<div class="card"><h3>⚔️ Duelli</h3><div class="sf-list">${todo.concat(rest).map(row).join('')||''}</div>
+  <p class="sf-note" style="margin-top:${du.length?10:0}px">${sq.length?`Per sfidare qualcuno apri una squadra e tocca ⚔️ accanto al suo nome: ${DN} domande uguali per tutti e due, vince chi ne indovina di più (a parità, il più veloce).`:'Entra in una squadra per sfidare cugini e amici!'}</p>
+  ${sq.length?'<div class="row" style="margin-top:10px"><button class="btn small" id="duelgo">⚔️ Sfida qualcuno</button></div>':''}</div>`}
+function duelCfg(th,seed,ch){return Object.assign({diff:'medio',area:'-'},th.cfg,{n:DN,tries:1,seed,challenge:ch})}
+async function playDuel(btn){btn.disabled=true;
+ try{const d=await rpc('start_duel',auth({p_duel:+btn.dataset.duel}));const th=THEMES[d.theme]||THEMES[0];if(th.cfg.w==='mo')await loadMondo();
+  go(quiz,duelCfg(th,d.seed,{type:'duel',id:d.id}))}
+ catch(e){btn.disabled=false;alert(errMsg(e))}}
+function duelNew(squad,to){
+ const b=screen('⚔️ Nuovo duello',()=>go(board,squad,'week'),`<div class="card" style="text-align:center"><div style="font-size:54px">${esc(to.avatar)}</div><h3>Sfidi ${esc(to.nick)}!</h3>
+  <p class="sf-note">Giochi tu per primo: ${DN} domande, una sola risposta per domanda. Poi tocca a ${esc(to.nick)} con le stesse domande.</p></div>
+  <div class="card"><h3>Su cosa vi sfidate?</h3><div class="sf-list">${THEMES.map((th,i)=>`<button class="sf-squad" data-t="${i}"><span style="font-size:30px">${th.ico}</span><span>${esc(th.t)}</span><span class="go">›</span></button>`).join('')}</div><div id="sferr"></div></div>`);
+ b.querySelectorAll('[data-t]').forEach(x=>x.onclick=async()=>{if(b.dataset.busy)return;b.dataset.busy=1;SFX.tap();
+  try{const th=THEMES[+x.dataset.t];if(th.cfg.w==='mo')await loadMondo();
+   const d=await rpc('create_duel',auth({p_squad:squad,p_to:to.id,p_theme:+x.dataset.t}));
+   go(quiz,duelCfg(th,d.seed,{type:'duel',id:d.id,vs:to.nick}))}
+  catch(e){delete b.dataset.busy;b.querySelector('#sferr').innerHTML=errBox(errMsg(e))}})}
 
 async function startWeekly(btn){
  btn.disabled=true;
@@ -190,11 +222,11 @@ async function board(id,tab){
   week:{t:'Sfida',sort:M.filter(m=>m.w_total!=null).sort((a,b)=>b.w_correct-a.w_correct||a.w_ms-b.w_ms),val:m=>`${m.w_correct}/${m.w_total} · ${mmss(m.w_ms)}`,
    wait:M.filter(m=>m.w_total==null),head:`${th.ico} ${esc(th.t)}`},
   xp:{t:'Punti settimana',sort:M.slice().sort((a,b)=>b.week_xp-a.week_xp),val:m=>`${m.week_xp} ⭐`,head:'Chi ha giocato di più questa settimana'},
-  all:{t:'Di sempre',sort:M.slice().sort((a,b)=>b.crowns-a.crowns||b.total_xp-a.total_xp),val:m=>`${m.crowns?'👑×'+m.crowns+' · ':''}${m.total_xp} ⭐`,head:'Corone vinte e punti totali'}};
+  all:{t:'Di sempre',sort:M.slice().sort((a,b)=>b.crowns-a.crowns||(b.duels||0)-(a.duels||0)||b.total_xp-a.total_xp),val:m=>`${m.crowns?'👑×'+m.crowns+' · ':''}${m.duels?'⚔️×'+m.duels+' · ':''}${m.total_xp} ⭐`,head:'Corone 👑, duelli vinti ⚔️ e punti totali'}};
  const L=lists[tab]||lists.week;const s=L.sort;
  const pod=s.length>=2?`<div class="sf-podium">${[1,0,2].map(i=>s[i]?`<div class="p${i+1}"><span class="a">${esc(s[i].avatar)}</span>${['🥇','🥈','🥉'][i]} ${esc(s[i].nick)}<small>${L.val(s[i])}</small></div>`:'<div style="background:none"></div>').join('')}</div>`:'';
- const row=(m,i)=>`<div class="sf-row ${m.me?'me':''}"><span class="med">${i==null?'⏳':medal(i)}</span><span class="av">${esc(m.avatar)}</span><span>${esc(m.nick)}${m.owner?' <small title="capo squadra">👑</small>':''}</span>
-   <span class="val">${i==null?'non ha ancora giocato':L.val(m)}</span>${d.squad.owner&&!m.me?`<button class="kick" data-id="${m.id}" data-n="${esc(m.nick)}" title="Togli dalla squadra">✕</button>`:''}</div>`;
+ const row=(m,i)=>`<div class="sf-row ${m.me?'me':''}"><span class="med">${i==null?'⏳':medal(i)}</span><span class="av">${esc(m.avatar)}</span><span>${esc(m.nick)}${m.owner?' <small style="color:var(--soft);font-size:13px">(capo)</small>':''}</span>
+   <span class="val">${i==null?'non ha ancora giocato':L.val(m)}</span>${!m.me?`<button class="kick duel" data-to="${m.id}" title="Sfida a duello" style="opacity:1;font-size:22px">⚔️</button>`:''}${d.squad.owner&&!m.me?`<button class="kick" data-id="${m.id}" data-n="${esc(m.nick)}" title="Togli dalla squadra">✕</button>`:''}</div>`;
  b.innerHTML=`
   ${d.champion?`<div class="sf-champ"><span class="a">${esc(d.champion.avatar)}</span><span>👑 Campione della settimana scorsa:<br>${esc(d.champion.nick)} · ${d.champion.correct}/${d.champion.total} in ${mmss(d.champion.ms)}</span></div>`:''}
   <div class="card"><div class="sf-tabs">${Object.keys(lists).map(k=>`<button data-t="${k}" class="${lists[k]===L?'on':''}">${lists[k].t}</button>`).join('')}</div>
@@ -206,7 +238,8 @@ async function board(id,tab){
  b.querySelectorAll('.sf-tabs button').forEach(x=>x.onclick=()=>{SFX.tap();go(board,id,x.dataset.t)});
  b.querySelector('#sh').onclick=()=>share(d.squad.code,d.squad.name);
  b.querySelector('#leave').onclick=async()=>{if(!confirm(`Vuoi uscire dalla squadra "${d.squad.name}"?`))return;try{await rpc('leave_squad',auth({p_squad:id}));go(hub)}catch(e){alert(errMsg(e))}};
- b.querySelectorAll('.kick').forEach(x=>x.onclick=async()=>{if(!confirm(`Togliere ${x.dataset.n} dalla squadra?`))return;try{await rpc('kick_member',auth({p_squad:id,p_player:x.dataset.id}));go(board,id,tab)}catch(e){alert(errMsg(e))}});
+ b.querySelectorAll('.duel').forEach(x=>x.onclick=()=>{SFX.tap();const m=M.find(y=>y.id===x.dataset.to);go(duelNew,id,{id:m.id,nick:m.nick,avatar:m.avatar})});
+ b.querySelectorAll('.kick:not(.duel)').forEach(x=>x.onclick=async()=>{if(!confirm(`Togliere ${x.dataset.n} dalla squadra?`))return;try{await rpc('kick_member',auth({p_squad:id,p_player:x.dataset.id}));go(board,id,tab)}catch(e){alert(errMsg(e))}});
 }
 
 /* ---------- fine di una sfida ---------- */
@@ -216,6 +249,7 @@ async function finish(G){
  const good=G.correct,tot=G.total;
  const b=screen('🏁 Sfida finita!',()=>go(hub),`<div class="card" style="text-align:center"><div style="font-size:60px">⏳</div><h3>Invio il risultato…</h3></div>`);
  let st=null,err=null;
+ if(ch.type==='duel')return finishDuel(G,b);
  try{st=await rpc('finish_weekly',auth({p_attempt:ch.attempt,p_correct:good,p_total:tot,p_ms:G.ms}))}catch(e){err=e}
  xp(G);
  const isBest=st&&st.best&&st.best.correct===good&&st.best.ms===G.ms;
@@ -231,11 +265,27 @@ async function finish(G){
  b.querySelector('#cl').onclick=()=>go(hub);
 }
 
+async function finishDuel(G,b){
+ const ch=G.cfg.challenge,good=G.correct,tot=G.total;let r=null,err=null;
+ try{r=await rpc('finish_duel',auth({p_duel:ch.id,p_correct:good,p_total:tot,p_ms:G.ms}))}catch(e){err=e}
+ xp(G);
+ const title=!r?'':!r.done?`Ora tocca a ${esc(ch.vs||'chi hai sfidato')}! ⏳`:r.winner==='io'?'🏆 Hai vinto il duello!':r.winner==='altro'?'😅 Questa volta hai perso… rivincita?':'🤝 Pareggio perfetto!';
+ b.innerHTML=`<div class="card" style="text-align:center">${mascot(!r||r.winner!=='altro'?'happy':'sad',110)}
+   <div class="bigscore" style="color:var(--ink);text-shadow:none">${good}/${tot}</div>
+   <p style="font-size:20px;font-weight:800;margin:4px 0">risposte giuste in ${mmss(G.ms)}</p>
+   ${r?`<h3 style="font-size:24px;margin:10px 0">${title}</h3>`:''}${r&&!r.done?'<p class="sf-note">Vedrai il risultato nella pagina Sfide appena avrà giocato.</p>':''}
+   ${err?errBox(errMsg(err)+' Il risultato non è stato salvato.'):''}
+   ${G.missed.length?`<div class="review" style="box-shadow:none;margin:10px auto 0"><h3>📚 Da ripassare</h3><div class="chips" style="justify-content:center">${uniq(G.missed).map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div></div>`:''}
+   <div class="row" style="margin-top:14px"><button class="btn green" id="cl">⚔️ Torna alle sfide</button></div></div>`;
+ if(r&&r.winner==='io'){SFX.win();confetti()}
+ b.querySelector('#cl').onclick=()=>go(hub)}
+
 function xp(G){if(!ME||!G.score)return;rpc('add_xp',auth({p_points:Math.round(G.score),p_mode:G.cfg.w+'/'+G.cfg.mode})).catch(()=>{})}
 
 window.SFIDE={
  home:hub,finish,xp,reload:loadMe,
- homeCard(){return `<button class="world sfide" onclick="SFX.tap();go(SFIDE.home)"><span class="wico">🏆</span><span class="tx"><b>Sfide</b><small>${ME?esc(ME.avatar+' '+ME.nick)+' · squadre e classifiche':'Gioca con cugini e amici!'}</small></span></button>`}
+ homeCard(){if(ME)setTimeout(()=>rpc('my_duels',auth()).then(du=>{const n=du.filter(d=>d.stato==='tocca').length,el=document.getElementById('sfcard');if(n&&el)el.innerHTML=`<b style="background:#fff;color:#e0435a;border-radius:99px;padding:2px 10px">⚔️ ${n} ${n==1?'duello ti aspetta':'duelli ti aspettano'}!</b>`}).catch(()=>{}),50);
+  return `<button class="world sfide" onclick="SFX.tap();go(SFIDE.home)"><span class="wico">🏆</span><span class="tx"><b>Sfide</b><small id="sfcard">${ME?esc(ME.avatar+' '+ME.nick)+' · squadre, duelli e classifiche':'Gioca con cugini e amici!'}</small></span></button>`}
 };
 
 /* link di invito: ?squadra=CODICE */
