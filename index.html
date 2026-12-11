@@ -551,7 +551,7 @@ class MapView{
   if(n===1&&!this.moved&&!this.pinched&&e.type==='pointerup')this.tap(e.clientX,e.clientY);
   if(this.ptr.size===1){const[a]=[...this.ptr.values()];this.st={x:a.x,y:a.y,v:Object.assign({},this.v)};this.pz=null}
   if(this.ptr.size===0){this.pz=null}}
- hit(x,y){const el=document.elementFromPoint(x,y);let id=el&&el.closest&&el.closest('[data-id]')&&el.closest('[data-id]').getAttribute('data-id');
+ hit(x,y){if(!this.v)return null;const el=document.elementFromPoint(x,y);let id=el&&el.closest&&el.closest('[data-id]')&&el.closest('[data-id]').getAttribute('data-id');
   if(id&&this.items[id]&&this.items[id].on)return id;
   const[ux,uy]=this.toUnits(x,y),u=this.upp();let best=null,bd=26*u;
   for(const k in this.items){const it=this.items[k];if(!it.on||!it.p)continue;const d=Math.hypot(it.p[0]-ux,it.p[1]-uy);if(d<bd){bd=d;best=k}}
@@ -632,13 +632,15 @@ const MODES={
   {id:'nazione',ico:'🔎',c:'#e6f9ea',t:'Che nazione è?',d:'Riconosci quella colorata'},
   {id:'capitali',ico:'🏛️',c:'#fff1d6',t:'Capitali',d:'Ogni nazione ha la sua capitale'},
   {id:'bandiere',ico:'🚩',c:'#efe8ff',t:'Bandiere',d:'Abbina bandiere e nazioni'},
-  {id:'sfida',ico:'🌟',c:'#e0f7f7',t:'Grande sfida',d:'Un po\' di tutto, 15 domande!'}],
+  {id:'sfida',ico:'🌟',c:'#e0f7f7',t:'Grande sfida',d:'Un po\' di tutto, 15 domande!'},
+  {id:'fisica',ico:'⛰️',c:'#e8f3df',t:'Europa fisica',d:'Fiumi, laghi, monti, mari e isole'}],
  mo:[{id:'esplora',ico:'📖',c:'#e3f1ff',t:'Esplora il mondo',d:'Tocca una nazione: nome, capitale e bandiera'},
   {id:'trova',ico:'📍',c:'#ffe3e8',t:'Trova la nazione',d:'Toccala sulla mappa del mondo'},
   {id:'nazione',ico:'🔎',c:'#e6f9ea',t:'Che nazione è?',d:'Riconosci quella colorata'},
   {id:'capitali',ico:'🏛️',c:'#fff1d6',t:'Capitali del mondo',d:'Da Tokyo a Buenos Aires'},
   {id:'bandiere',ico:'🚩',c:'#efe8ff',t:'Bandiere del mondo',d:'Tutte le bandiere della Terra'},
   {id:'sfida',ico:'🌟',c:'#e0f7f7',t:'Giro del mondo',d:'Un po\' di tutto, 15 domande!'}]};
+MODES.fe=MODES.fi.map(m=>Object.assign({},m,m.id==='esplora'?{t:'Esplora l\'Europa fisica'}:{}));
 const CN={AF:{n:'Africa',short:'Africa',ico:'🦁',art:"l'Africa",sub:'54 nazioni',bg:'linear-gradient(150deg,#ffb84d,#f08a24)'},
  AS:{n:'Asia',short:'Asia',ico:'🐼',art:"l'Asia",sub:'48 nazioni',bg:'linear-gradient(150deg,#ff7d8f,#e0435a)'},
  NA:{n:'America del Nord e Centrale',short:'Nord America',ico:'🗽',art:"il Nord America",sub:'con Centro America e Caraibi',bg:'linear-gradient(150deg,#4fc7e8,#1f97c4)'},
@@ -663,12 +665,12 @@ function bestFor(w,mode){const pre=CN[w]?`mo|${mode}|${w}|`:w==='mo'?`mo|${mode}
 function world(w){
  const ms=modesOf(w);
  app.innerHTML=`<div class="screen">${clouds()}<div class="wrap" style="z-index:1">
-  <div class="topnav"><button class="iconbtn" id="back">←</button><h2>${CN[w]?CN[w].ico+' '+CN[w].n:{it:'Italia',eu:'Europa',mo:'🌐 Mondo intero',fi:'⛰️ Italia fisica'}[w]}</h2></div>
+  <div class="topnav"><button class="iconbtn" id="back">←</button><h2>${CN[w]?CN[w].ico+' '+CN[w].n:{it:'Italia',eu:'Europa',mo:'🌐 Mondo intero',fi:'⛰️ Italia fisica',fe:'⛰️ Europa fisica'}[w]}</h2></div>
   <div class="modes">${ms.map(m=>`<button class="mode" data-m="${m.id}"><span class="mi" style="background:${m.c}">${m.ico}</span><span><b>${m.t}</b><small>${m.d}</small>
    ${m.id!=='esplora'&&m.id!=='fisica'?`<span class="st">${starsTxt(bestFor(w,m.id))}</span>`:''}</span></button>`).join('')}</div></div></div>`;
- app.querySelector('#back').onclick=()=>w==='fi'?go(world,'it'):go(home);
+ app.querySelector('#back').onclick=()=>w==='fi'?go(world,'it'):w==='fe'?go(world,'eu'):go(home);
  app.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{SFX.tap();const m=b.dataset.m;
-  if(m==='fisica'){b.querySelector('small').textContent='⏳ Carico…';return loadFisica().then(()=>go(world,'fi')).catch(()=>{b.querySelector('small').textContent='Non riesco a caricarlo, riprova'})}
+  if(m==='fisica'){b.querySelector('small').textContent='⏳ Carico…';const fw=w==='eu'?'fe':'fi';return loadFisica(fw).then(()=>go(world,fw)).catch(()=>{b.querySelector('small').textContent='Non riesco a caricarlo, riprova'})}
   if(m==='esplora')go(esplora,w);else go(setup,w,m)});
 }
 
@@ -722,7 +724,7 @@ function setup(w,mode){
    app.querySelector('#selt').textContent=`${sel} · ${areaProvs(sel).length} province`;draw()});
   return}
  // dove / quale / targhe
- const isFI=w==='fi';let sel=isFI?'Tutto':'Tutta Italia';
+ const isFI=isFis(w);let sel=isFI?'Tutto':'Tutta Italia';
  const areas=isFI?FCATS:['Tutta Italia','Nord','Centro','Sud e Isole',...REGAREAS];
  app.innerHTML=`<div class="screen">${clouds()}<div class="wrap" style="z-index:1">${top}
   <div class="pzgrid"><div class="card"><h3>${isFI?'Cosa vuoi giocare?':'Dove vuoi giocare?'}</h3><div class="chips">${areas.map((a,i)=>`<button class="chip ${i<(isFI?1:4)?'big':''} ${a===sel?'on':''}" data-a="${esc(a)}">${a}${bestArea(w,mode,a)}</button>`).join('')}</div></div>
@@ -808,7 +810,7 @@ function buildIT(cfg){
  })}
 
 function quiz(cfg){
- const isFI=cfg.w==='fi',isEU=!isFI&&cfg.w!=='it';if(isEU)useDS(cfg.w);const L=gameLayout();const F=isFI?fis():null;let FL=null;
+ const isFI=isFis(cfg.w),isEU=!isFI&&cfg.w!=='it';if(isEU)useDS(cfg.w);if(isFI)useFis(cfg.w);const L=gameLayout();const F=isFI?fis():null;let FL=null;
  let qs;if(cfg.seed!=null)RND=seeded(cfg.seed);try{if(isFI){const r=buildFI(cfg);qs=r.qs;FL=r.list}else qs=isEU?buildEU(cfg):buildIT(cfg)}finally{RND=Math.random}
  const G=newState(cfg,qs.length);G.correct=0;G.ms=0;
  let m,home;
@@ -984,7 +986,7 @@ function finish(G){
    ESPLORA (studio libero)
    ========================================================= */
 function esplora(w){
- if(w==='fi')return esploraFI();
+ if(isFis(w))return esploraFI(w);
  const L=gameLayout();app.querySelector('.prog').style.visibility='hidden';app.querySelector('.score').remove();app.querySelector('.streak').remove();L.timer.remove();
  L.quit.onclick=()=>go(world,w);
  const area=CN[w]?w:null,isEU=w!=='it';if(isEU)useDS(area?'mo':w);const m=isEU?mapEurope(L.mapbox,{home:area?areaBox({w:'mo',area}):null}):mapItaly(L.mapbox,{regOutline:IT.reg.map(r=>r.n)});
@@ -1010,7 +1012,10 @@ function esplora(w){
 /* =========================================================
    ITALIA FISICA: fiumi, laghi, monti, vulcani, pianure, mari e isole (dati in fisica.js)
    ========================================================= */
-function loadFisica(){return window.FIS?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='fisica.js';s.onload=()=>window.FIS?res():rej();s.onerror=rej;document.head.appendChild(s)})}
+function loadFisica(w){const eu=w==='fe',k=eu?'FISEU':'FISIT';if(!eu&&!window.FISIT&&window.FIS&&!window.FIS.places)window.FISIT=window.FIS;if(window[k])return Promise.resolve();
+ return new Promise((res,rej)=>{const s=document.createElement('script');s.src=eu?'fisica_eu.js':'fisica.js';s.onload=()=>{if(!eu&&window.FIS)window.FISIT=window.FIS;window[k]?res():rej()};s.onerror=rej;document.head.appendChild(s)})}
+function useFis(w){window.FIS=w==='fe'?window.FISEU:window.FISIT;FI=null}
+const isFis=w=>w==='fi'||w==='fe';
 const FICO={fiume:'🏞️',lago:'💧',monti:'🏔️',vetta:'⛰️',vulcano:'🌋',pianura:'🌾',mare:'🌊',isola:'🏝️'};
 const FCATS=['Tutto','Fiumi','Laghi','Monti e vulcani','Pianure','Mari e isole'];
 const FCAT={Fiumi:['fiume'],Laghi:['lago'],'Monti e vulcani':['monti','vetta','vulcano'],Pianure:['pianura'],'Mari e isole':['mare','isola']};
@@ -1021,30 +1026,30 @@ const FART={c_alpi:'le ',c_app:'gli ',c_dol:'le ',c_alpo:'le ',c_alpc:'le ',c_al
 const CITYR={Roma:'f_tev',Firenze:'f_arn',Pisa:'f_arn',Torino:'f_po',Piacenza:'f_po',Cremona:'f_po',Verona:'f_adi',Trento:'f_adi',Pavia:'f_tic',Mantova:'f_min',
  Belluno:'f_pia',Gorizia:'f_iso','Bassano del Grappa':'f_bre',Capua:'f_vol',Aosta:'f_dor',Alessandria:'f_tan',Oristano:'f_tir'};
 let FI=null;const fis=()=>{if(!FI){FI={};FIS.f.forEach(f=>FI[f.id]=f)}return FI};
-const fArt=f=>f.id in FART?FART[f.id]:{fiume:'il fiume ',lago:'il ',vetta:'il ',vulcano:'il ',mare:'il ',pianura:'la ',isola:'',monti:'le '}[f.t];
+const fArt=f=>f.art!=null?f.art:f.id in FART?FART[f.id]:{fiume:'il fiume ',lago:'il ',vetta:'il ',vulcano:'il ',mare:'il ',pianura:'la ',isola:'',monti:'le '}[f.t];
 const fRule=diff=>f=>diff==='facile'?!f.sec:!f.whole;
 function fisVisible(diff){return FIS.f.filter(f=>f.lv<=(FLV[diff]||3)&&fRule(diff)(f))}
-function fWhere(f){const a=fArt(f),pl=a==='le '||a==='gli ';return (pl?'Dove sono ':"Dov'è ")+a+`<b>${esc(f.n)}</b>?`}
+function fWhere(f){const a=fArt(f),pl=a==='le '||a==='gli '||a==='i ';return (pl?'Dove sono ':"Dov'è ")+a+`<b>${esc(f.n)}</b>?`}
 function fWhat(f){return{fiume:'Che fiume è quello colorato?',lago:'Che lago è quello colorato?',monti:'Che montagne sono quelle colorate?',vetta:'Che monte è quello indicato?',
  vulcano:'Che vulcano è quello indicato?',pianura:'Che pianura è quella colorata?',mare:'Che mare è quello colorato?',isola:'Che isola è quella indicata?'}[f.t]}
 function fisLearn(f){const F=fis();let s='';
- if(f.t==='fiume')s=`Lungo ${f.km} km · nasce: ${esc(f.nasce)}<br>${f.mare?'Sfocia nel '+esc(F[f.mare].n):'Si getta nel Po'} · ${esc(f.reg.join(', '))}${f.citta?'<br>Passa per: '+esc(f.citta):''}`;
- else if(f.t==='lago')s=`${f.km2} km² · lago ${esc(f.tipo)}<br>${esc(f.reg.join(', '))}`;
+ if(f.t==='fiume')s=`Lungo ${f.km} km · nasce: ${esc(f.nasce)}<br>${f.mare?'Sfocia '+(/^[AEIOU]/.test(F[f.mare].n)?"nell'":'nel ')+esc(F[f.mare].n):'Si getta nel Po'} · ${esc(f.reg.join(', '))}${f.citta?'<br>Passa per: '+esc(f.citta):''}`;
+ else if(f.t==='lago')s=`${f.km2.toLocaleString('it-IT')} km²${f.tipo?' · lago '+esc(f.tipo):''}<br>${esc(f.reg.join(', '))}${f.desc?'<br>'+esc(f.desc):''}`;
  else if(f.t==='vetta'||f.t==='vulcano')s=`${f.m.toLocaleString('it-IT')} metri · ${esc(f.regs)}<br>${esc(f.desc)}`;
- else if(f.t==='mare')s=`Bagna: ${esc(f.reg.join(', '))}`;
+ else if(f.t==='mare')s=f.reg?`Bagna: ${esc(f.reg.join(', '))}`:'';
  else s=`${esc(f.desc||'')}${f.vette?'<br>Vette: '+esc(f.vette):''}${f.reg?'<br>'+esc(f.reg.join(', ')):f.regs?'<br>'+esc(f.regs):''}`;
  return `<div class="learn"><span style="font-size:46px;line-height:1">${FICO[f.t]}</span><div>${esc(f.n)}<small>${s}</small></div></div>`}
 function mapFisica(host,list){
- const full=[0,0,IT.w,IT.h];const m=new MapView(host,{full,home:full,maxZoom:14});
+ const eu=!!FIS.places,W=eu?EU.w:IT.w,H=eu?EU.h:IT.h;const full=[0,0,W,H];const m=new MapView(host,{full,home:full,maxZoom:eu?40:14});if(eu)m.bg(EU.bg);
  const put=f=>{const pt=f.k==='point';const it=m.add(f.id,f.d,{p:f.p,b:f.b,a:f.a||0,marker:pt,small:pt,cls:`f-${f.t} f-${f.k}`});
   if(it.mk)it.mk.classList.add('f-'+f.t);
   if(f.k==='line'||(f.k==='poly'&&f.t!=='mare'&&(f.a||0)<400))m.gIt.appendChild(S('path',{d:f.d,'data-id':f.id,class:'hit'}));return it};
  list.filter(f=>f.t==='mare').forEach(put);
- IT.reg.forEach(r=>m.add('R:'+r.n,r.d,{on:false,marker:false,p:r.p,b:r.b,cls:'land'}));
+ (eu?EU.c:IT.reg).forEach(r=>m.add('R:'+r.n,r.d,{on:false,marker:false,p:r.p,b:r.b,cls:'land'}));
  const rank=f=>f.k==='poly'?(f.t==='isola'?0:f.t==='pianura'?1:f.t==='monti'?2:4):f.t==='fiume'?3:5;
  const mid=list.filter(f=>f.t!=='mare'&&f.k!=='point').sort((a,b)=>rank(a)-rank(b));
  mid.filter(f=>rank(f)<=2).forEach(put);
- m.gIt.appendChild(S('image',{href:'rilievo.jpg',x:0,y:0,width:IT.w,height:IT.h,preserveAspectRatio:'none',class:'relief'}));
+ m.gIt.appendChild(S('image',{href:eu?'rilievo_eu.jpg':'rilievo.jpg',x:0,y:0,width:W,height:H,preserveAspectRatio:'none',class:'relief'}));
  mid.filter(f=>rank(f)>2).forEach(put);
  list.filter(f=>f.k==='point').forEach(put);
  return m}
@@ -1055,26 +1060,27 @@ function buildFI(cfg){
   const A=buildFI(Object.assign({},cfg,{mode:'fdove',area:'Tutto',n:a})),B=buildFI(Object.assign({},cfg,{mode:'fcosa',area:'Tutto',n:b})),C=buildFI(Object.assign({},cfg,{mode:'fcollega',n:c}));
   return{qs:shuffle(A.qs.concat(B.qs,C.qs)),list:uq(A.list.concat(B.list,C.list))}}
  const regOpt=r=>({id:'r:'+r,html:esc(r)});
- const regOpts=ans=>{const nb=(REG[ans]&&REG[ans].nb)||[];const pref=cfg.diff==='facile'?[]:shuffle(nb).slice(0,cfg.diff==='difficile'?no-1:1);
-  const rest=shuffle(IT.reg.map(r=>r.n).filter(r=>r!==ans&&!pref.includes(r)));return shuffle([ans,...pref.concat(rest).slice(0,no-1)]).map(regOpt)};
+ const PLC=FIS.places||IT.reg.map(r=>r.n);
+ const regOpts=ans=>{const nb=FIS.pnb?(FIS.pnb[ans]||[]):(REG[ans]&&REG[ans].nb)||[];const pref=cfg.diff==='facile'?[]:shuffle(nb).slice(0,cfg.diff==='difficile'?no-1:1);
+  const rest=shuffle(PLC.filter(r=>r!==ans&&!pref.includes(r)));return shuffle([ans,...pref.concat(rest).slice(0,no-1)]).map(regOpt)};
  const optsOf=(ans,pool)=>{const p=shuffle(uq(pool).filter(x=>x.id!==ans.id));return shuffle([ans,...p.slice(0,no-1)]).map(x=>({id:x.id,html:esc(x.n)}))};
  const sameT=f=>FIS.f.filter(x=>x.t===f.t&&rule(x)&&x.lv<=Math.max(lv,2));
  let qs=[],list=vis;
  if(cfg.mode==='fcollega'){
   const C=[];const ok=f=>f&&f.lv<=lv;
   FIS.f.forEach(f=>{if(!ok(f)||!rule(f))return;
-   if(f.t==='fiume'&&f.mare&&F[f.mare].t==='mare')C.push({type:'opts',text:`In quale mare sfocia ${fArt(f)}<b>${esc(f.n)}</b>?`,hl:f.id,subj:f.id,ans:f.mare,opts:optsOf(F[f.mare],FIS.f.filter(x=>x.t==='mare'))});
-   if(f.t==='fiume'&&f.aff)C.push({type:'opts',text:`${fArt(f).replace(/^il/,'Il')}<b>${esc(f.n)}</b> è un affluente di quale fiume?`,hl:f.id,subj:f.id,ans:'f_po',opts:optsOf(F.f_po,['f_adi','f_tev','f_arn','f_pia','f_bre','f_ren'].map(k=>F[k]))});
+   if(f.t==='fiume'&&f.mare&&F[f.mare].t==='mare')C.push({type:'opts',text:`In quale mare sfocia ${fArt(f)}<b>${esc(f.n)}</b>?`,hl:f.id,subj:f.id,ans:f.mare,opts:optsOf(F[f.mare],FIS.f.filter(x=>x.t==='mare'&&x.sf!==0))});
+   if(f.t==='fiume'&&f.aff&&F.f_po)C.push({type:'opts',text:`${fArt(f).replace(/^il/,'Il')}<b>${esc(f.n)}</b> è un affluente di quale fiume?`,hl:f.id,subj:f.id,ans:'f_po',opts:optsOf(F.f_po,['f_adi','f_tev','f_arn','f_pia','f_bre','f_ren'].map(k=>F[k]).filter(Boolean))});
    const one=f.reg&&f.reg.length===1?f.reg[0]:f.regs&&!/ e /.test(f.regs)?f.regs:null;
-   if(one&&['lago','vetta','vulcano','pianura','isola'].includes(f.t)&&!(f.t==='isola'&&f.k==='poly'))
-    C.push({type:'opts',text:`In quale regione si trova ${fArt(f)}<b>${esc(f.n)}</b>?`,hl:f.id,subj:f.id,ans:'r:'+one,opts:regOpts(one),missName:f.n})});
-  Object.entries(CITYR).forEach(([c,r])=>{if(!ok(F[r])||!FIS.city[c])return;const pool=FIS.f.filter(x=>x.t==='fiume'&&x.lv<=Math.max(lv,2));
+   if(one&&one!==f.n&&['lago','vetta','vulcano','pianura','isola'].includes(f.t)&&!(f.t==='isola'&&f.k==='poly'))
+    C.push({type:'opts',text:`In quale ${FIS.place||'regione'} si trova ${fArt(f)}<b>${esc(f.n)}</b>?`,hl:f.id,subj:f.id,ans:'r:'+one,opts:regOpts(one),missName:f.n})});
+  Object.entries(FIS.cityr||CITYR).forEach(([c,r])=>{if(!ok(F[r])||!FIS.city[c])return;const pool=FIS.f.filter(x=>x.t==='fiume'&&x.lv<=Math.max(lv,2));
    C.push({type:'opts',text:`Quale fiume passa per <b>${esc(c)}</b>?`,pin:[...FIS.city[c],c],subj:r,ans:r,opts:optsOf(F[r],pool)})});
-  const seaOf={};FIS.f.filter(x=>x.t==='mare').forEach(s=>s.reg.forEach(r=>(seaOf[r]=seaOf[r]||[]).push(s.id)));
+  const seaOf={};FIS.f.filter(x=>x.t==='mare').forEach(s=>(s.reg||[]).forEach(r=>(seaOf[r]=seaOf[r]||[]).push(s.id)));
   Object.entries(seaOf).forEach(([r,ss])=>{if(ss.length===1)C.push({type:'opts',text:`Quale mare bagna questa regione: <b>${esc(r)}</b>?`,hl:'R:'+r,subj:ss[0],ans:ss[0],opts:optsOf(F[ss[0]],FIS.f.filter(x=>x.t==='mare')),missName:F[ss[0]].n})});
-  [['f_po','fiume',"Qual è il fiume più lungo d'Italia?"],['l_gar','lago',"Qual è il lago più grande d'Italia?"],['v_bia','vetta',"Qual è il monte più alto d'Italia?"],
+  (FIS.rec||[['f_po','fiume',"Qual è il fiume più lungo d'Italia?"],['l_gar','lago',"Qual è il lago più grande d'Italia?"],['v_bia','vetta',"Qual è il monte più alto d'Italia?"],
    ['i_sic','isola',"Qual è l'isola più grande d'Italia?"],['p_pad','pianura',"Qual è la pianura più grande d'Italia?"],['v_etn','vulcano',"Qual è il vulcano attivo più alto d'Europa?"],
-   ['v_ves','vulcano','Quale vulcano seppellì la città di Pompei?']].forEach(([id,t,txt])=>C.push({type:'opts',text:txt,subj:id,ans:id,opts:optsOf(F[id],FIS.f.filter(x=>x.t===t))}));
+   ['v_ves','vulcano','Quale vulcano seppellì la città di Pompei?']]).filter(r=>F[r[0]]).forEach(([id,t,txt])=>C.push({type:'opts',text:txt,subj:id,ans:id,opts:optsOf(F[id],FIS.f.filter(x=>x.t===t))}));
   const used=new Set();qs=shuffle(C).filter(q=>!used.has(q.text)&&used.add(q.text)).slice(0,cfg.n||10);
   list=uq(vis.concat(qs.flatMap(q=>[q.subj,q.hl,q.ans]).filter(k=>F[k]).map(k=>F[k])));
  }else{
@@ -1086,7 +1092,7 @@ function buildFI(cfg){
  }
  return{qs,list}}
 function ordina(cfg){
- const L=gameLayout();const F=fis(),lv=FLV[cfg.diff],k={facile:3,medio:4,difficile:5}[cfg.diff],secs=30;
+ useFis(cfg.w);const L=gameLayout();const F=fis(),lv=FLV[cfg.diff],k={facile:3,medio:4,difficile:5}[cfg.diff],secs=30;
  const KIND=[{t:['fiume'],v:'km',u:' km',txt:'dal più <b>lungo</b> al più corto',ico:'🏞️'},{t:['lago'],v:'km2',u:' km²',txt:'dal più <b>grande</b> al più piccolo',ico:'💧'},
   {t:['vetta','vulcano'],v:'m',u:' m',txt:'dal più <b>alto</b> al più basso',ico:'⛰️'}];
  const n=cfg.n||9;let qs=[];
@@ -1096,7 +1102,7 @@ function ordina(cfg){
  const G=newState(cfg,n);G.correct=0;G.ms=0;
  const seen=new Set(),list=fisVisible(cfg.diff).concat(qs.flatMap(q=>q.items)).filter(f=>!seen.has(f.id)&&seen.add(f.id));
  const m=mapFisica(L.mapbox,list);L.bindZoom(m);CUR={destroy(){m.destroy()}};
- L.quit.onclick=()=>go(world,'fi');
+ L.quit.onclick=()=>go(world,cfg.w);
  const val=(f,K)=>f[K.v].toLocaleString('it-IT')+K.u;
  let q=null,picked=[],locked=false,t0=0;
  function clear(){if(!q)return;q.items.forEach(f=>['hl','good','bad'].forEach(c=>m.cls(f.id,c,false)));m.clearLabels();m.clearFx()}
@@ -1116,9 +1122,10 @@ function ordina(cfg){
   right.forEach((f,i)=>{m.cls(f.id,'hl',false);m.cls(f.id,picked[i]===f.id?'good':'bad',true);m.label(f.id,`${i+1}. ${f.n} · ${val(f,q.K)}`)});
   const b=document.createElement('button');b.className='btn green avanti';b.textContent=G.i>=G.total?'Vedi il risultato 🏆':'Avanti ▶';b.onclick=()=>{SFX.tap();next()};L.panel.appendChild(b)}
  later(next,250)}
-function esploraFI(){
+function esploraFI(w){
+ useFis(w);
  const L=gameLayout();app.querySelector('.prog').style.visibility='hidden';app.querySelector('.score').remove();app.querySelector('.streak').remove();L.timer.remove();
- L.quit.onclick=()=>go(world,'fi');const F=fis();
+ L.quit.onclick=()=>go(world,w);const F=fis();
  const list=fisVisible('difficile');const m=mapFisica(L.mapbox,list);L.bindZoom(m);CUR={destroy(){m.destroy()}};
  L.ptext.innerHTML='Tocca un fiume, un lago, un monte o un mare ⛰️';let names=false;
  L.panel.innerHTML=`<div class="esplora-info hintbox">Tocca la mappa per scoprire i nomi.<br><small>Con due dita puoi ingrandire.</small></div><button class="btn white" id="names">🏷️ Mostra tutti i nomi</button>`;
