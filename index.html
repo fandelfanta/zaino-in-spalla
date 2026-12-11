@@ -320,6 +320,7 @@ grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto auto;grid-t
 .map .mk.f-vetta{fill:#8b5a2b!important}.map .mk.f-vulcano{fill:#e5532c!important}.map .mk.f-isola{fill:#2fbf8f!important}
 .map .mk.hl{fill:var(--yellow)!important}.map .mk.good{fill:var(--green)!important}.map .mk.bad{fill:var(--red)!important}
 .map .lab text.sea{fill:#1f6fbf;font-style:italic}
+.map .relief{mix-blend-mode:multiply;pointer-events:none;opacity:.85}.map.dim .relief{opacity:.4}
 .ord{display:flex;flex-direction:column;gap:8px}
 .ordb{display:flex!important;align-items:center;gap:10px;text-align:left;justify-content:flex-start}
 .ordb .num{width:34px;height:34px;border-radius:50%;background:#e8eef6;display:grid;place-items:center;font-weight:900;flex:0 0 34px}
@@ -1041,7 +1042,10 @@ function mapFisica(host,list){
  list.filter(f=>f.t==='mare').forEach(put);
  IT.reg.forEach(r=>m.add('R:'+r.n,r.d,{on:false,marker:false,p:r.p,b:r.b,cls:'land'}));
  const rank=f=>f.k==='poly'?(f.t==='isola'?0:f.t==='pianura'?1:f.t==='monti'?2:4):f.t==='fiume'?3:5;
- list.filter(f=>f.t!=='mare'&&f.k!=='point').sort((a,b)=>rank(a)-rank(b)).forEach(put);
+ const mid=list.filter(f=>f.t!=='mare'&&f.k!=='point').sort((a,b)=>rank(a)-rank(b));
+ mid.filter(f=>rank(f)<=2).forEach(put);
+ m.gIt.appendChild(S('image',{href:'rilievo.jpg',x:0,y:0,width:IT.w,height:IT.h,preserveAspectRatio:'none',class:'relief'}));
+ mid.filter(f=>rank(f)>2).forEach(put);
  list.filter(f=>f.k==='point').forEach(put);
  return m}
 function buildFI(cfg){
