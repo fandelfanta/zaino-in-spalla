@@ -411,7 +411,7 @@ class MapView{
   this.host=host;this.o=o;this.full=o.full;this.home=o.home||o.full;
   this.svg=S('svg',{class:'map'});host.prepend(this.svg);
   this.gBg=S('g');this.gIt=S('g');this.gOl=S('g');this.gMk=S('g');this.gFx=S('g');this.gLab=S('g',{class:'lab'});
-  [this.gBg,this.gIt,this.gOl,this.gMk,this.gFx,this.gLab].forEach(g=>this.svg.appendChild(g));
+  this.gFlag=S('g',{style:'pointer-events:none'});[this.gBg,this.gIt,this.gOl,this.gMk,this.gFx,this.gFlag,this.gLab].forEach(g=>this.svg.appendChild(g));
   this.items={};this.labels={};this.scaled=[];this.ptr=new Map();this.v=null;this.box=this.home;
   this.svg.addEventListener('pointerdown',e=>this.down(e));this.svg.addEventListener('pointermove',e=>this.move(e));
   ['pointerup','pointercancel'].forEach(t=>this.svg.addEventListener(t,e=>this.up(e)));
@@ -430,9 +430,10 @@ class MapView{
  fill(id,c){const it=this.items[id];if(!it)return;it.fill=c;it.el.style.fill=c;if(it.mk)it.mk.style.fill=c}
  cls(id,c,on){const it=this.items[id];if(!it)return;it.el.classList.toggle(c,on);if(it.mk)it.mk.classList.toggle(c,on)}
  label(id,txt,o){o=o||{};this.unlabel(id);const it=this.items[id];const pt=o.pt||it.p;const t=S('text',{x:pt[0],y:pt[1]});t.textContent=txt;if(o.cls)t.setAttribute('class',o.cls);
-  if(o.k)t.dataset.k=o.k;this.gLab.appendChild(t);this.labels[id]=t;this.upd();return t}
- unlabel(id){if(this.labels[id]){this.labels[id].remove();delete this.labels[id]}}
- clearLabels(){for(const k in this.labels)this.labels[k].remove();this.labels={}}
+  if(o.k)t.dataset.k=o.k;if(o.z)t.dataset.z=o.z;if(o.flag){const f=S('image',{href:o.flag,preserveAspectRatio:'xMidYMid meet'});f._pt=pt;this.gFlag.appendChild(f);t._f=f}
+  this.gLab.appendChild(t);this.labels[id]=t;this.upd();return t}
+ unlabel(id){const t=this.labels[id];if(t){if(t._f)t._f.remove();t.remove();delete this.labels[id]}}
+ clearLabels(){for(const k in this.labels){const t=this.labels[k];if(t._f)t._f.remove();t.remove()}this.labels={}}
  pin(x,y,txt){const g=S('g');const c=S('circle',{cx:x,cy:y,class:'pin'});g.appendChild(c);this.scaled.push([c,'r',7]);
   if(txt){const t=S('text',{x,y,class:'cap'});t.textContent=txt;t.dataset.dy='-16';this.gLab.appendChild(t);g._t=t}
   this.gFx.appendChild(g);this.upd();return g}
@@ -453,7 +454,9 @@ class MapView{
  upd(){if(!this.v)return;const u=this.upp();
   this.gLab.setAttribute('font-size',15*u);this.gLab.setAttribute('stroke-width',4*u);
   for(const k in this.labels){const t=this.labels[k];const it=this.items[k];
-   if(t.dataset.k){const sz=Math.sqrt(it.a||0)/u;t.style.display=sz>+t.dataset.k?'':'none'}}
+   if(t.dataset.k){const sz=Math.sqrt(it.a||0)/u;t.style.display=sz>+t.dataset.k?'':'none'}
+   if(t.dataset.z){const zm=(this.home[2]-this.home[0])/this.v.w;t.style.display=zm>=+t.dataset.z?'':'none'}
+   if(t._f){const f=t._f,fw=22*u,fh=16.5*u;f.setAttribute('width',fw);f.setAttribute('height',fh);f.setAttribute('x',f._pt[0]-fw/2);f.setAttribute('y',f._pt[1]-fh-9*u);f.style.display=t.style.display}}
   this.gLab.querySelectorAll('text[data-dy]').forEach(t=>{t.setAttribute('dy',(+t.dataset.dy)*u)});
   this.scaled.forEach(([el,a,px])=>el.setAttribute(a,px*u));
   for(const k in this.items){const it=this.items[k];if(!it.mk)continue;const sz=Math.sqrt(it.a)/u;
@@ -857,14 +860,17 @@ function esplora(w){
  L.quit.onclick=()=>go(world,w);
  const area=CN[w]?w:null,isEU=w!=='it';if(isEU)useDS(area?'mo':w);const m=isEU?mapEurope(L.mapbox,{home:area?areaBox({w:'mo',area}):null}):mapItaly(L.mapbox,{regOutline:IT.reg.map(r=>r.n)});
  L.bindZoom(m);CUR={destroy(){m.destroy()}};
+ const GIB={eu:[83.1,753.2],mo:[482.4,112.6]}[CDS===EU?'eu':'mo'];
+ if(isEU&&(!area||area==='AF'))m.add('GIB','',{p:GIB,a:0,small:true,fill:'#b0bec5'});
  L.ptext.innerHTML=isEU?'Tocca una nazione '+(w==='mo'?'🌐':'🌍'):'Tocca una provincia 🇮🇹';
  let names=false;
  L.panel.innerHTML=`<div class="esplora-info hintbox">Tocca la mappa per scoprire i nomi.<br><small>Con due dita puoi ingrandire.</small></div><button class="btn white" id="names">🏷️ Mostra tutti i nomi</button>`;
  const info=L.panel.querySelector('.esplora-info');
  L.panel.querySelector('#names').onclick=e=>{names=!names;e.target.textContent=names?'🏷️ Nascondi i nomi':'🏷️ Mostra tutti i nomi';m.clearLabels();m.clearFx();
-  if(names){if(isEU)CDS.c.forEach(c=>{m.label(c.id,c.n,{k:c.m?0:24});m.pin(c.cp[0],c.cp[1],'')});else IT.prov.forEach(p=>m.label(p.id,p.n,{k:26}))}};
+  if(names){if(isEU){CDS.c.forEach(c=>{m.label(c.id,c.n,c.m?{z:CDS===EU?2.5:4,flag:flagURL(c.id)}:{k:24,flag:flagURL(c.id)});m.pin(c.cp[0],c.cp[1],'')});if(m.items.GIB)m.label('GIB','Gibilterra (UK)',{z:CDS===EU?2.5:4,flag:flagURL('GB')})}else IT.prov.forEach(p=>m.label(p.id,p.n,{k:26}))}};
  let last=null;
  m.onTap=id=>{if(!id)return;SFX.tap();if(last){m.cls(last,'hl',false);if(!names){m.unlabel(last);m.clearFx()}}last=id;m.cls(id,'hl',true);
+  if(id==='GIB'){if(!names)m.label(id,'Gibilterra');info.className='esplora-info learn';info.innerHTML=`<img src="${flagURL('GB')}" alt="" style="height:64px"><div style="font-size:22px">Gibilterra<small>Non è una nazione: è un piccolo territorio del <b>Regno Unito</b> in fondo alla Spagna.</small></div>`;return}
   if(isEU){const c=CTRY[id];if(!names){m.label(id,c.n);m.pin(c.cp[0],c.cp[1],c.cap)}
    info.className='esplora-info learn';info.innerHTML=`<img src="${flagURL(id)}" alt="" style="height:64px"><div style="font-size:22px">${esc(c.n)}<small>Capitale: <b>${esc(c.cap)}</b></small></div>`;
 }
