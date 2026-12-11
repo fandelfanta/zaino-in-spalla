@@ -31,9 +31,13 @@ const THEMES=[
  {t:'Bandiere d\'Europa',ico:'🚩',cfg:{w:'eu',mode:'bandiere',area:'-'}},
  {t:'Nazioni del mondo',ico:'🌐',cfg:{w:'mo',mode:'nazioni',area:'Tutto il mondo',diff:'facile'}},
  {t:'Capitali del mondo',ico:'🏛️',cfg:{w:'mo',mode:'capitali',area:'Tutto il mondo',diff:'facile'}},
- {t:'Bandiere del mondo',ico:'🚩',cfg:{w:'mo',mode:'bandiere',area:'Tutto il mondo',diff:'facile'}}];
+ {t:'Bandiere del mondo',ico:'🚩',cfg:{w:'mo',mode:'bandiere',area:'Tutto il mondo',diff:'facile'}},
+ {t:'Italia fisica',ico:'⛰️',cfg:{w:'fi',mode:'fmista',area:'Tutto'}}];
 const NQ=12;
-const themeOf=week=>THEMES[(parseInt(String(week).split('W')[1],10)||0)%THEMES.length];
+// fino alla settimana 50 del 2026 giravano 7 temi; dalla 51 sono 8 e si parte dall'Italia fisica
+const themeOf=week=>{const y=parseInt(week,10)||0,w=parseInt(String(week).split('W')[1],10)||0;
+ return y*100+w<202651?THEMES[w%7]:THEMES[(((y-2026)*53+w-51+7)%THEMES.length+THEMES.length)%THEMES.length]};
+const loadTh=th=>th.cfg.w==='mo'?loadMondo():th.cfg.w==='fi'?loadFisica():Promise.resolve();
 const mmss=ms=>{const s=Math.round((ms||0)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const medal=i=>['🥇','🥈','🥉'][i]||`<span class="pos">${i+1}</span>`;
 
@@ -168,7 +172,7 @@ function duelCard(du,sq){
   ${sq.length?'<div class="row" style="margin-top:10px"><button class="btn small" id="duelgo">⚔️ Sfida qualcuno</button></div>':''}</div>`}
 function duelCfg(th,seed,ch){return Object.assign({diff:'medio',area:'-'},th.cfg,{n:DN,tries:1,seed,challenge:ch})}
 async function playDuel(btn){btn.disabled=true;
- try{const d=await rpc('start_duel',auth({p_duel:+btn.dataset.duel}));const th=THEMES[d.theme]||THEMES[0];if(th.cfg.w==='mo')await loadMondo();
+ try{const d=await rpc('start_duel',auth({p_duel:+btn.dataset.duel}));const th=THEMES[d.theme]||THEMES[0];await loadTh(th);
   go(quiz,duelCfg(th,d.seed,{type:'duel',id:d.id}))}
  catch(e){btn.disabled=false;alert(errMsg(e))}}
 function duelNew(squad,to){
@@ -176,14 +180,14 @@ function duelNew(squad,to){
   <p class="sf-note">Giochi tu per primo: ${DN} domande, una sola risposta per domanda. Poi tocca a ${esc(to.nick)} con le stesse domande.</p></div>
   <div class="card"><h3>Su cosa vi sfidate?</h3><div class="sf-list">${THEMES.map((th,i)=>`<button class="sf-squad" data-t="${i}"><span style="font-size:30px">${th.ico}</span><span>${esc(th.t)}</span><span class="go">›</span></button>`).join('')}</div><div id="sferr"></div></div>`);
  b.querySelectorAll('[data-t]').forEach(x=>x.onclick=async()=>{if(b.dataset.busy)return;b.dataset.busy=1;SFX.tap();
-  try{const th=THEMES[+x.dataset.t];if(th.cfg.w==='mo')await loadMondo();
+  try{const th=THEMES[+x.dataset.t];await loadTh(th);
    const d=await rpc('create_duel',auth({p_squad:squad,p_to:to.id,p_theme:+x.dataset.t}));
    go(quiz,duelCfg(th,d.seed,{type:'duel',id:d.id,vs:to.nick}))}
   catch(e){delete b.dataset.busy;b.querySelector('#sferr').innerHTML=errBox(errMsg(e))}})}
 
 async function startWeekly(btn){
  btn.disabled=true;
- try{const a=await rpc('start_weekly',auth());const th=themeOf(a.week);if(th.cfg.w==='mo')await loadMondo();
+ try{const a=await rpc('start_weekly',auth());const th=themeOf(a.week);await loadTh(th);
   go(quiz,Object.assign({diff:'medio',n:NQ,tries:1,seed:hashStr('zaino|'+a.week),challenge:{type:'weekly',attempt:a.attempt,week:a.week}},th.cfg))}
  catch(e){btn.disabled=false;alert(errMsg(e))}}
 
