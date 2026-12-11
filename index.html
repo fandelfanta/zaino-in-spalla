@@ -278,6 +278,36 @@ grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto auto;grid-t
 .sf-gender button.on{background:var(--yellow);box-shadow:0 3px 0 #d9a91d}
 .sf-note{color:var(--soft);font-weight:700;font-size:15px;margin:8px 0 0}
 .esplora-info{min-height:80px}
+/* ---- tutto in una schermata, senza scorrere ---- */
+.hrow{flex-wrap:nowrap}.hrow .btn{white-space:nowrap}
+@media (max-width:520px){
+ .home .wrap{gap:9px!important}
+ .home .hero{margin-top:0}.home .hero .buddy-big{width:62px;height:62px}.home h1{font-size:26px}.home .hello{font-size:14px;padding:4px 10px;margin-top:3px}
+ .home .rankbox{padding:8px 12px;gap:10px}.home .rankbox .ico{font-size:26px}.home .rankbox b{font-size:16px}.home .rankbox small{font-size:12px}.home .bar{height:10px;margin:3px 0 2px}
+ .home .worlds:not(.conts) .world{flex-direction:row;padding:10px;gap:8px;justify-content:flex-start;text-align:left;align-items:center}
+ .home .worlds:not(.conts) .world b{font-size:20px;display:block}.home .worlds:not(.conts) .world small{display:none}
+ .home .worlds:not(.conts) .wico{width:44px;height:44px;font-size:36px;flex:0 0 44px}.home .worlds:not(.conts) .wico img{width:44px;border-radius:6px}
+ .home .worlds.conts{grid-template-columns:repeat(3,1fr);gap:8px}
+ .home .worlds.conts .world{padding:8px 4px;gap:2px;border-radius:18px}.home .worlds.conts .wico{font-size:30px}
+ .home .worlds.conts .world b{font-size:14px;line-height:1.1}.home .worlds.conts .world small{font-size:11px;line-height:1.15}
+ .home .world .lk{font-size:15px;top:3px;right:5px}
+ .home .gtitle{font-size:20px!important}
+ .home .world.sfide{padding:10px;gap:12px}.home .world.sfide .wico{font-size:34px}.home .world.sfide b{font-size:20px}.home .world.sfide small{font-size:12px}
+ .home .hrow{gap:8px;margin-top:0}.home .hrow .btn{font-size:14px;padding:10px 12px}.home .hrow .mt{display:none}
+}
+.home .wrap>:last-child{margin-bottom:0!important}
+.pzgrid{display:flex;flex-direction:column;gap:16px}
+@media (orientation:landscape) and (min-width:700px){.pzgrid{display:grid;grid-template-columns:1fr 1fr;align-items:center}.pzgrid .medalmap{max-height:62vh;width:100%}}
+@media (orientation:landscape) and (min-width:700px) and (max-height:900px){
+ .home .wrap{display:grid!important;grid-template-columns:1fr 1.1fr;grid-template-areas:"hero title" "rank conts" "worlds conts" "sfide conts" "row conts";column-gap:20px;row-gap:12px!important;align-content:center;max-width:1180px}
+ .home .hero{grid-area:hero;margin:0}.home .rankbox{grid-area:rank}.home .worlds:not(.conts){grid-area:worlds}
+ .home .gtitle{grid-area:title;align-self:end}.home .worlds.conts{grid-area:conts;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr}
+ .home .world.sfide{grid-area:sfide;padding:10px}.home .hrow{grid-area:row;margin:0!important}
+ .home .hero .buddy-big{width:70px;height:70px}.home h1{font-size:34px}
+ .home .worlds:not(.conts) .world{padding:10px;gap:4px}.home .worlds:not(.conts) .wico{width:60px;height:60px;font-size:44px}.home .worlds:not(.conts) .wico img{width:58px}.home .worlds:not(.conts) .world b{font-size:24px}.home .worlds:not(.conts) .world small{font-size:13px}
+ .home .world.sfide .wico{font-size:40px}.home .world.sfide b{font-size:24px}
+ .home .hrow .btn{font-size:16px;padding:10px 14px}
+}
 </style>
 </head>
 <body>
@@ -522,6 +552,12 @@ function mapEurope(host,o){
    ========================================================= */
 let CUR=null;
 function go(fn,...a){clearTimers();if(CUR&&CUR.destroy)CUR.destroy();CUR=null;dragLayer.innerHTML='';document.querySelectorAll('.ghostlabel,.modal').forEach(e=>e.remove());fn(...a)}
+/* rimpicciolisce il contenuto quanto basta per stare in una schermata (il passaporto invece scorre) */
+function fitScreen(){const s=app.querySelector(':scope>.screen');if(!s||s.classList.contains('scroll'))return;const w=s.querySelector(':scope>.wrap');if(!w)return;
+ w.style.zoom='';let z=1;for(let i=0;i<4;i++){const cs=getComputedStyle(s),pad=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom),av=s.clientHeight-pad,need=s.scrollHeight-pad;
+  if(need<=av+1)break;z=Math.max(.7,z*av/need*.99);w.style.zoom=z;if(z===.7)break}}
+let fitT=0;const fitLater=()=>{clearTimeout(fitT);fitT=setTimeout(fitScreen,30)};
+new MutationObserver(fitLater).observe(app,{childList:true,subtree:true});addEventListener('resize',fitLater);
 function clouds(){return '<div class="clouds"><i></i><i></i><i></i></div>'}
 
 function home(){
@@ -534,11 +570,11 @@ function home(){
    <button class="world it" data-w="it"><span class="wico"><img src="${flagURL('IT')}" alt=""></span><b>Italia</b><small>Province e regioni</small></button>
    <button class="world eu" data-w="eu"><span class="wico">🌍</span><b>Europa</b><small>Nazioni, capitali e bandiere</small></button>
   </div>
-  <h2 style="margin:6px 0 -6px;text-align:center">🧭 Il giro del mondo <small style="font-size:.7em;opacity:.8">· ⭐ ${starTot()}</small></h2>
+  <h2 class="gtitle" style="margin:6px 0 -6px;text-align:center">🧭 Il giro del mondo <small style="font-size:.7em;opacity:.8">· ⭐ ${starTot()}</small></h2>
   <div class="worlds conts">${Object.keys(UNLOCK).map(k=>{const o=isOpen(k),c=CN[k]||{bg:'',ico:'🌐',short:'Mondo intero',sub:'Tutti insieme!'};
    return `<button class="world ${k==='mo'?'mo':'ct'}${o?'':' locked'}" data-w="${k}"${c.bg?` style="background:${c.bg}"`:''}>${o?'':'<span class="lk">🔒</span>'}<span class="wico">${c.ico}</span><b>${c.short}</b><small>${o?c.sub:'Servono '+UNLOCK[k]+' ⭐'}</small></button>`}).join('')}</div>
   ${window.SFIDE?SFIDE.homeCard():''}
-  <div class="row"><button class="btn white" id="pass">🛂 Il mio passaporto · ${stampCount()} timbri</button><button class="btn white" id="mute">${SAVE.mute?'🔇 Suoni spenti':'🔊 Suoni accesi'}</button></div>
+  <div class="row hrow"><button class="btn white" id="pass">🛂 Il mio passaporto · ${stampCount()} timbri</button><button class="btn white" id="mute">${SAVE.mute?'🔇<span class="mt"> Suoni spenti</span>':'🔊<span class="mt"> Suoni accesi</span>'}</button></div>
  </div></div>`;
  requestAnimationFrame(()=>{const b=app.querySelector('.bar i');if(b)b.style.width=r.pct+'%'});
  app.querySelectorAll('.world[data-w]').forEach(b=>b.onclick=()=>{const w=b.dataset.w;
@@ -635,10 +671,10 @@ function setup(w,mode){
   const medal=(a)=>{const g=k=>(SAVE.best[`it|puzzle|${a}|${k}`]||0)>=2;return g('difficile')?'#ffcf3a':g('medio')?'#c9d3df':g('facile')?'#e0a26a':'#ffffff'};
   const areaOf=r=>(r==='Piemonte'||r==="Valle d'Aosta")?PIEVDA:r;
   app.innerHTML=`<div class="screen">${clouds()}<div class="wrap" style="z-index:1">${top}
-   <div class="card"><h3 id="selt">Tocca una regione sulla mappa 👇</h3>
+   <div class="pzgrid"><div class="card"><h3 id="selt">Tocca una regione sulla mappa 👇</h3>
    <svg class="medalmap" viewBox="-10 -10 ${IT.w+20} ${IT.h+20}" style="background:var(--sea);border-radius:16px">${IT.reg.map(r=>`<path d="${r.d}" data-r="${esc(r.n)}" style="fill:${medal(areaOf(r.n))}"/>`).join('')}</svg>
    <div class="legend"><span><i style="background:#e0a26a"></i>Bronzo = facile</span><span><i style="background:#c9d3df"></i>Argento = medio</span><span><i style="background:#ffcf3a"></i>Oro = difficile</span></div></div>
-   <div class="card" style="text-align:center"><h3>Scegli il livello</h3><div id="dd"></div></div></div></div>`;
+   <div class="card" style="text-align:center"><h3>Scegli il livello</h3><div id="dd"></div></div></div></div></div>`;
   const dd=app.querySelector('#dd');
   const draw=()=>{dd.innerHTML=diffButtons(w,mode,sel||'-',DESC.puzzle);if(!sel)dd.querySelectorAll('.diff').forEach(b=>b.disabled=true);wire(()=>sel)};
   draw();
@@ -650,8 +686,8 @@ function setup(w,mode){
  let sel='Tutta Italia';
  const areas=['Tutta Italia','Nord','Centro','Sud e Isole',...REGAREAS];
  app.innerHTML=`<div class="screen">${clouds()}<div class="wrap" style="z-index:1">${top}
-  <div class="card"><h3>Dove vuoi giocare?</h3><div class="chips">${areas.map((a,i)=>`<button class="chip ${i<4?'big':''} ${a===sel?'on':''}" data-a="${esc(a)}">${a}${bestArea(w,mode,a)}</button>`).join('')}</div></div>
-  <div class="card" style="text-align:center"><h3>Scegli il livello</h3><div id="dd"></div></div></div></div>`;
+  <div class="pzgrid"><div class="card"><h3>Dove vuoi giocare?</h3><div class="chips">${areas.map((a,i)=>`<button class="chip ${i<4?'big':''} ${a===sel?'on':''}" data-a="${esc(a)}">${a}${bestArea(w,mode,a)}</button>`).join('')}</div></div>
+  <div class="card" style="text-align:center"><h3>Scegli il livello</h3><div id="dd"></div></div></div></div></div>`;
  const dd=app.querySelector('#dd');const draw=()=>{dd.innerHTML=diffButtons(w,mode,sel,DESC[mode]);wire(()=>sel)};draw();
  app.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{SFX.tap();sel=c.dataset.a;app.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));draw()});
 }
@@ -974,7 +1010,7 @@ function passport(){
  const groups=['EU','AF','AS','NA','SA','OC'].map(k=>[k,all.filter(c=>(c.ct||'EU')===k).sort((a,b)=>a.n.localeCompare(b.n,'it'))]).filter(g=>g[1].length);
  const card=c=>{const s=SAVE.stamps[c.id]||{};const full=s.map&&s.cap&&s.flag;
   return `<button class="stamp ${full?'full':''}" data-id="${c.id}"><img src="${flagURL(c.id)}" alt=""><b>${esc(c.n)}</b><span class="s3"><i class="${s.map?'on':''}">📍</i><i class="${s.cap?'on':''}">🏛️</i><i class="${s.flag?'on':''}">🚩</i></span></button>`};
- app.innerHTML=`<div class="screen">${clouds()}<div class="wrap" style="z-index:1">
+ app.innerHTML=`<div class="screen scroll">${clouds()}<div class="wrap" style="z-index:1">
   <div class="topnav"><button class="iconbtn" id="back">←</button><h2>🛂 Il mio passaporto</h2></div>
   <div class="card" style="text-align:center;font-weight:800">Hai <b style="font-size:24px">${stampCount()}</b> timbri su ${tot}!<br><small style="color:var(--soft)">📍 = sai dov'è · 🏛️ = sai la capitale · 🚩 = sai la bandiera · tocca una nazione per ripassare</small></div>
   ${groups.map(([k,l])=>`<h2 style="margin:18px 0 10px">${CONT[k]}</h2><div class="pass">${l.map(card).join('')}</div>`).join('')}
