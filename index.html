@@ -522,7 +522,7 @@ function clouds(){return '<div class="clouds"><i></i><i></i><i></i></div>'}
 function home(){
  const r=rank(SAVE.pts);
  app.innerHTML=`<div class="screen home">${clouds()}<div class="wrap">
-  <div class="hero">${mascot('happy',120)}<div><h1>Zaino in Spalla 🎒</h1><button class="hello" id="hello" style="border:0">${SAVE.avatar?esc(SAVE.avatar)+' ':''}Ciao, ${esc(SAVE.name||gx('esploratrice','esploratore'))}! · 👥 cambia</button></div></div>
+  <div class="hero">${mascot('happy',120)}<div><h1>Zaino in Spalla <span id="zbag">🎒</span></h1><button class="hello" id="hello" style="border:0">${SAVE.avatar?esc(SAVE.avatar)+' ':''}Ciao, ${esc(SAVE.name||gx('esploratrice','esploratore'))}! · 👥 cambia</button></div></div>
   <div class="rankbox"><div class="ico">${r.ico}</div><div style="flex:1"><b>${r.t}</b><div class="bar"><i style="width:0"></i></div>
    <small>${SAVE.pts} punti${r.next?' · prossimo livello a '+r.next:' · livello massimo!'}</small></div></div>
   <div class="worlds">
@@ -539,6 +539,7 @@ function home(){
  app.querySelectorAll('.world[data-w]').forEach(b=>b.onclick=()=>{const w=b.dataset.w;
   if(!isOpen(w)){SFX.ko();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');b.querySelector('small').textContent='Ti mancano '+(UNLOCK[w]-starTot())+' ⭐';return}
   SFX.tap();if(w!=='mo'&&!CN[w])return go(world,w);b.querySelector('small').textContent='⏳ Carico…';loadMondo().then(()=>go(world,w)).catch(()=>{b.querySelector('small').textContent='Non riesco a caricarlo, riprova'})});
+ let zt=0,zl=0;app.querySelector('#zbag').onclick=()=>{const n=Date.now();zt=n-zl<800?zt+1:1;zl=n;if(zt>=7){zt=0;secretCode()}};
  app.querySelector('#hello').onclick=()=>{SFX.tap();go(players)};
  app.querySelector('#mute').onclick=()=>{SAVE.mute=!SAVE.mute;save();home();SFX.tap()};
  app.querySelector('#pass').onclick=()=>{SFX.tap();go(passport)};
@@ -570,7 +571,14 @@ const CN={AF:{n:'Africa',short:'Africa',ico:'🦁',art:"l'Africa",sub:'54 nazion
  OC:{n:'Oceania',short:'Oceania',ico:'🦘',art:"l'Oceania",sub:'14 nazioni',bg:'linear-gradient(150deg,#41d1c0,#13a08f)'}};
 const UNLOCK={SA:5,NA:10,OC:15,AF:20,AS:25,mo:30};
 function starTot(){let s=0;for(const k in SAVE.best)s+=SAVE.best[k]||0;return s}
-const isOpen=w=>starTot()>=(UNLOCK[w]||0);
+const isOpen=w=>SAVE.tutto||starTot()>=(UNLOCK[w]||0);
+function secretCode(){
+ const md=document.createElement('div');md.className='modal';
+ md.innerHTML=`<div class="box"><h2>🔑 Codice</h2><input class="sf-input" id="zc" type="password" autocomplete="off" style="text-align:center">
+  <div class="row" style="margin-top:12px"><button class="btn green" id="zok">OK</button><button class="btn white" id="zno">Annulla</button></div></div>`;
+ document.body.appendChild(md);const i=md.querySelector('#zc');i.focus();
+ const ok=()=>{if(hashStr(i.value.trim().toLowerCase())===2445300860){SAVE.tutto=!SAVE.tutto;save();SFX.win();md.remove();home()}else{SFX.ko();i.value=''}};
+ md.querySelector('#zok').onclick=ok;i.onkeydown=e=>{if(e.key==='Enter')ok()};md.querySelector('#zno').onclick=()=>md.remove()}
 const wOf=cfg=>cfg.w==='mo'&&CN[cfg.area]?cfg.area:cfg.w;
 function modesOf(w){if(!CN[w])return MODES[w];const c=CN[w];
  return MODES.mo.map(m=>Object.assign({},m,{t:{esplora:'Esplora '+c.art,trova:'Trova la nazione',nazione:'Che nazione è?',capitali:'Capitali',bandiere:'Bandiere',sfida:'Grande sfida'}[m.id],
