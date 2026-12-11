@@ -146,6 +146,11 @@ grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto auto;grid-t
 .map .pin{fill:#e53935;stroke:#fff;vector-effect:non-scaling-stroke;stroke-width:2}
 .map .ring{fill:none;stroke:var(--red);vector-effect:non-scaling-stroke;stroke-width:4;animation:ring 1s ease-out infinite}
 @keyframes ring{from{opacity:1}to{opacity:.15}}
+.inset{position:absolute;z-index:2;background:var(--sea);border:4px solid #fff;border-radius:18px;box-shadow:0 6px 16px rgba(20,60,110,.3);overflow:hidden;pointer-events:none;animation:fadein .3s}
+.inset svg{width:100%;height:100%;display:block}
+.inlink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.inlink line{stroke:#fff;stroke-width:5;stroke-linecap:round}.inlink line+line{stroke:var(--ink);stroke-width:2;stroke-dasharray:6 5}
+.inlink circle{fill:none;stroke:var(--ink);stroke-width:2.5}
 .mapctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:8px;z-index:2}
 .mapctl button{border:0;width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.95);font-size:26px;font-weight:900;box-shadow:0 3px 0 #b7c7d8}
 .buddy{position:absolute;left:10px;bottom:10px;z-index:2;display:flex;align-items:flex-end;gap:6px;pointer-events:none}
@@ -742,13 +747,37 @@ function quiz(cfg){
  const secs=20;let q,tries,t0,locked;
  function learn(id){if(isEU){const c=CTRY[id];return `<div class="learn"><img src="${flagURL(id)}" alt=""><div>${esc(c.n)}<small>Capitale: ${esc(c.cap)}</small></div></div>`}
   const p=PROV[id];return `<div class="learn"><span class="plate mid"><span class="eu">I</span><span class="code">${p.id}</span></span><div>${esc(p.n)}<small>${esc(p.r)}${REG[p.r]&&REG[p.r].cap===p.n?' · capoluogo di regione':''}</small></div></div>`}
- function reveal(id,good){m.cls(id,'hl',false);m.cls(id,good?'good':'hint',true);
+ let ins=null;
+ function insetOff(){if(ins){ins.box.remove();ins.ln.remove();ins=null;m.onView=null}}
+ function insetOn(id){insetOff();const it=m.items[id];if(!it||!it.b||!m.v)return;const mb=L.mapbox.getBoundingClientRect(),hf=m.fit(m.home);if(!hf)return;
+  const b=it.b,upp=hf.w/(mb.width||1),sz=Math.max(b[2]-b[0],b[3]-b[1])/upp;if(sz>Math.min(mb.width,mb.height)*.25)return;
+  const W=Math.round(Math.min(240,Math.max(130,mb.width*.3))),H=Math.round(W*.78),ar=W/H;
+  const cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2;let w=Math.max(b[2]-b[0],(b[3]-b[1])*ar)*2.6,h=w/ar;
+  const vb=[cx-w/2,cy-h/2,cx+w/2,cy+h/2],ns='http://www.w3.org/2000/svg';
+  const box=document.createElement('div');box.className='inset';box.style.width=W+'px';box.style.height=H+'px';
+  const sv=document.createElementNS(ns,'svg');sv.setAttribute('class','map dim');sv.setAttribute('viewBox',`${vb[0]} ${vb[1]} ${w} ${h}`);
+  [...m.gBg.children].forEach(e=>sv.appendChild(e.cloneNode()));
+  for(const k in m.items){const o=m.items[k],bb=o.b;if(k===id||(bb&&(bb[2]<vb[0]||bb[0]>vb[2]||bb[3]<vb[1]||bb[1]>vb[3])))continue;const c=o.el.cloneNode();c.classList.remove('hl','good','bad','hint');sv.appendChild(c)}
+  [...m.gOl.children].forEach(e=>sv.appendChild(e.cloneNode()));
+  const t=it.el.cloneNode();t.setAttribute('class','it hl');t.style.strokeWidth='2.5';sv.appendChild(t);box.appendChild(sv);
+  const p=it.p||[cx,cy];const sx=(p[0]-hf.x)/upp,sy=(p[1]-hf.y)/upp;
+  const left=sx>mb.width/2,top=sy>mb.height/2;
+  box.style[left?'left':'right']=(left?(top?10:84):66)+'px';box.style[top?'top':'bottom']='10px';
+  const ln=document.createElementNS(ns,'svg');ln.setAttribute('class','inlink');ln.innerHTML='<line/><line/><circle r="7"/>';
+  L.mapbox.appendChild(ln);L.mapbox.appendChild(box);ins={box,ln};
+  m.onView=()=>{if(!ins)return;const r=L.mapbox.getBoundingClientRect(),s=m.rect(),u=m.upp(),bx=box.getBoundingClientRect();
+   const tx=(p[0]-m.v.x)/u+s.left-r.left,ty=(p[1]-m.v.y)/u+s.top-r.top;
+   const ax=Math.min(Math.max(tx,bx.left-r.left),bx.right-r.left),ay=Math.min(Math.max(ty,bx.top-r.top),bx.bottom-r.top);
+   const [l1,l2]=ln.querySelectorAll('line'),c=ln.querySelector('circle');
+   [l1,l2].forEach(l=>{l.setAttribute('x1',ax);l.setAttribute('y1',ay);l.setAttribute('x2',tx);l.setAttribute('y2',ty)});c.setAttribute('cx',tx);c.setAttribute('cy',ty)};
+  m.onView()}
+ function reveal(id,good){insetOff();m.cls(id,'hl',false);m.cls(id,good?'good':'hint',true);
   if(isEU){const c=CTRY[id];m.pin(c.cp[0],c.cp[1],c.cap);m.label(id,c.n,{pt:c.m?[c.p[0],c.p[1]+14*m.upp()]:c.p})}else m.label(id,PROV[id].n);
   zoomTo(id);L.panel.insertAdjacentHTML('beforeend',learn(id))}
  function zoomTo(id){const it=m.items[id];if(!it||!it.b)return;const b=it.b,h=m.home,hw=h[2]-h[0],hh=h[3]-h[1];
   const w=Math.min(Math.max((b[2]-b[0])*2.4,hw/6),hw),hg=Math.min(Math.max((b[3]-b[1])*2.4,hh/6),hh);
   const c=it.p||[(b[0]+b[2])/2,(b[1]+b[3])/2];m.show([c[0]-w/2,c[1]-hg/2,c[0]+w/2,c[1]+hg/2],true)}
- function cleanup(){if(!q)return;m.cls(q.ans,'hl',false);m.cls(q.ans,'hint',false);m.cls(q.ans,'good',false);m.clearFx();m.clearLabels();
+ function cleanup(){insetOff();if(!q)return;m.cls(q.ans,'hl',false);m.cls(q.ans,'hint',false);m.cls(q.ans,'good',false);m.clearFx();m.clearLabels();
   for(const k in m.items){m.cls(k,'bad',false)}}
  function next(){cleanup();if(G.i>=G.total)return finish(G);q=qs[G.i];tries=0;locked=false;progress(G,L);
   L.ptext.innerHTML=q.text+(q.bigflag?`<img class="bigflag" src="${flagURL(q.bigflag)}" alt="">`:'')+(q.flag?`<img class="bigflag" style="height:70px" src="${flagURL(q.flag)}" alt="">`:'');
@@ -759,7 +788,7 @@ function quiz(cfg){
   else{L.panel.innerHTML=`<div class="opts ${q.flags?'flags':''}">${q.opts.map(o=>`<button class="opt" data-id="${o.id}">${o.html}</button>`).join('')}</div>`;
    L.panel.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answerOpt(b))}
   if(m.box!==m.home)m.show(m.home,true);
-  if(q.hl){m.focus(q.hl,34);if(!isEU||CTRY[q.hl].m)m.ring(m.items[q.hl].p[0],m.items[q.hl].p[1],CTRY[q.hl]&&CTRY[q.hl].m?20:0)}
+  if(q.hl){m.focus(q.hl,34);if(!isEU||CTRY[q.hl].m)m.ring(m.items[q.hl].p[0],m.items[q.hl].p[1],CTRY[q.hl]&&CTRY[q.hl].m?20:0);insetOn(q.hl)}
   if(cfg.diff==='difficile')t0=startTimer(L,secs);else t0=performance.now()}
  function done(id,ok){locked=true;G.i++;G.ms+=Math.round(performance.now()-t0);if(ok&&!tries)G.correct++;progress(G,L);L.timer.innerHTML='';
   if(ok&&isEU&&q.stamp)addStamp(id,q.stamp);
