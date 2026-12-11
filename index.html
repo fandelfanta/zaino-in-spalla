@@ -63,6 +63,9 @@ h2{margin:0 0 14px;font-size:clamp(26px,4.4vw,36px);font-weight:900;color:#fff;t
 .worlds.conts{grid-template-columns:repeat(3,1fr);gap:12px}
 .worlds.conts .world{padding:16px 10px;border-radius:22px}.worlds.conts .world b{font-size:22px}.worlds.conts .world small{font-size:14px}
 .worlds.conts .wico{width:auto;height:auto;font-size:48px}
+.world.locked{filter:grayscale(.85);opacity:.75}.world.locked .wico{opacity:.5}
+.world .lk{position:absolute;top:6px;right:8px;font-size:22px}
+.world.shake{animation:shk .4s}@keyframes shk{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 .world .wico img{width:100px;border-radius:10px;box-shadow:0 4px 0 rgba(0,0,0,.2)}
 @media (max-width:520px){.worlds,.worlds.conts{grid-template-columns:1fr 1fr;gap:10px}.home .worlds:not(.conts) .world b{font-size:24px}.home .worlds:not(.conts) .world small{font-size:13px}.home .worlds:not(.conts) .wico{width:64px;height:64px;font-size:46px}.home .worlds:not(.conts) .wico img{width:62px}.world.sfide .wico{font-size:44px}.world.sfide b{font-size:24px}}
 /* menu modi */
@@ -526,14 +529,16 @@ function home(){
    <button class="world it" data-w="it"><span class="wico"><img src="${flagURL('IT')}" alt=""></span><b>Italia</b><small>Province e regioni</small></button>
    <button class="world eu" data-w="eu"><span class="wico">🌍</span><b>Europa</b><small>Nazioni, capitali e bandiere</small></button>
   </div>
-  <h2 style="margin:6px 0 -6px;text-align:center">🧭 Il giro del mondo</h2>
-  <div class="worlds conts">${Object.keys(CN).map(k=>`<button class="world ct" data-w="${k}" style="background:${CN[k].bg}"><span class="wico">${CN[k].ico}</span><b>${CN[k].short}</b><small>${CN[k].sub}</small></button>`).join('')}
-   <button class="world mo" data-w="mo"><span class="wico">🌐</span><b>Mondo intero</b><small>Tutti insieme!</small></button></div>
+  <h2 style="margin:6px 0 -6px;text-align:center">🧭 Il giro del mondo <small style="font-size:.7em;opacity:.8">· ⭐ ${starTot()}</small></h2>
+  <div class="worlds conts">${Object.keys(UNLOCK).map(k=>{const o=isOpen(k),c=CN[k]||{bg:'',ico:'🌐',short:'Mondo intero',sub:'Tutti insieme!'};
+   return `<button class="world ${k==='mo'?'mo':'ct'}${o?'':' locked'}" data-w="${k}"${c.bg?` style="background:${c.bg}"`:''}>${o?'':'<span class="lk">🔒</span>'}<span class="wico">${c.ico}</span><b>${c.short}</b><small>${o?c.sub:'Servono '+UNLOCK[k]+' ⭐'}</small></button>`}).join('')}</div>
   ${window.SFIDE?SFIDE.homeCard():''}
   <div class="row"><button class="btn white" id="pass">🛂 Il mio passaporto · ${stampCount()} timbri</button><button class="btn white" id="mute">${SAVE.mute?'🔇 Suoni spenti':'🔊 Suoni accesi'}</button></div>
  </div></div>`;
  requestAnimationFrame(()=>{const b=app.querySelector('.bar i');if(b)b.style.width=r.pct+'%'});
- app.querySelectorAll('.world[data-w]').forEach(b=>b.onclick=()=>{SFX.tap();const w=b.dataset.w;if(w!=='mo'&&!CN[w])return go(world,w);b.querySelector('small').textContent='⏳ Carico…';loadMondo().then(()=>go(world,w)).catch(()=>{b.querySelector('small').textContent='Non riesco a caricarlo, riprova'})});
+ app.querySelectorAll('.world[data-w]').forEach(b=>b.onclick=()=>{const w=b.dataset.w;
+  if(!isOpen(w)){SFX.ko();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');b.querySelector('small').textContent='Ti mancano '+(UNLOCK[w]-starTot())+' ⭐';return}
+  SFX.tap();if(w!=='mo'&&!CN[w])return go(world,w);b.querySelector('small').textContent='⏳ Carico…';loadMondo().then(()=>go(world,w)).catch(()=>{b.querySelector('small').textContent='Non riesco a caricarlo, riprova'})});
  app.querySelector('#hello').onclick=()=>{SFX.tap();go(players)};
  app.querySelector('#mute').onclick=()=>{SAVE.mute=!SAVE.mute;save();home();SFX.tap()};
  app.querySelector('#pass').onclick=()=>{SFX.tap();go(passport)};
@@ -563,6 +568,9 @@ const CN={AF:{n:'Africa',short:'Africa',ico:'🦁',art:"l'Africa",sub:'54 nazion
  NA:{n:'America del Nord e Centrale',short:'Nord America',ico:'🗽',art:"il Nord America",sub:'con Centro America e Caraibi',bg:'linear-gradient(150deg,#4fc7e8,#1f97c4)'},
  SA:{n:'America del Sud',short:'Sud America',ico:'🦜',art:"il Sud America",sub:'12 nazioni',bg:'linear-gradient(150deg,#6fd67a,#2fa14a)'},
  OC:{n:'Oceania',short:'Oceania',ico:'🦘',art:"l'Oceania",sub:'14 nazioni',bg:'linear-gradient(150deg,#41d1c0,#13a08f)'}};
+const UNLOCK={SA:5,NA:10,OC:15,AF:20,AS:25,mo:30};
+function starTot(){let s=0;for(const k in SAVE.best)s+=SAVE.best[k]||0;return s}
+const isOpen=w=>starTot()>=(UNLOCK[w]||0);
 const wOf=cfg=>cfg.w==='mo'&&CN[cfg.area]?cfg.area:cfg.w;
 function modesOf(w){if(!CN[w])return MODES[w];const c=CN[w];
  return MODES.mo.map(m=>Object.assign({},m,{t:{esplora:'Esplora '+c.art,trova:'Trova la nazione',nazione:'Che nazione è?',capitali:'Capitali',bandiere:'Bandiere',sfida:'Grande sfida'}[m.id],
@@ -832,7 +840,9 @@ function finish(G){
  if(G.cfg.challenge&&window.SFIDE)return SFIDE.finish(G);
  const cfg=G.cfg,acc=G.acc/G.total,stars=acc>=.9?3:acc>=.7?2:acc>=.4?1:0;
  const key=`${cfg.w}|${cfg.mode}|${cfg.area||'-'}|${cfg.diff}`;const prev=SAVE.best[key]||0;const rec=stars>prev;
- if(rec)SAVE.best[key]=stars;const before=rank(SAVE.pts);SAVE.pts+=G.score;save();const after=rank(SAVE.pts);if(window.SFIDE)SFIDE.xp(G);
+ const st0=starTot();if(rec)SAVE.best[key]=stars;const st1=starTot();
+ const nuovi=Object.keys(UNLOCK).filter(k=>UNLOCK[k]>st0&&UNLOCK[k]<=st1).map(k=>CN[k]?CN[k].ico+' '+CN[k].short:'🌐 Mondo intero');
+ const before=rank(SAVE.pts);SAVE.pts+=G.score;save();const after=rank(SAVE.pts);if(window.SFIDE)SFIDE.xp(G);
  const missed=uniq(G.missed);
  const title=stars===3?gx('Fantastica! 🏆','Fantastico! 🏆'):stars===2?gx('Bravissima! 🎉','Bravissimo! 🎉'):stars===1?'Ben fatto! 👍':'Si impara giocando! 💪';
  if(CUR&&CUR.destroy)CUR.destroy();CUR=null;dragLayer.innerHTML='';
@@ -842,6 +852,7 @@ function finish(G){
   <div class="bigscore">+${G.score} punti</div>
   ${G.bestStreak>=3?`<div class="pill">🔥 Serie migliore: ${G.bestStreak} di fila</div>`:''}
   ${rec&&stars?'<div class="record">🏅 Nuovo record!</div>':''}
+  ${nuovi.map(n=>`<div class="record">🔓 Hai sbloccato: ${n}!</div>`).join('')}
   ${after.t!==before.t?`<div class="record">${after.ico} ${gx('Sei diventata','Sei diventato')}: ${after.t}!</div>`:''}
   ${missed.length?`<div class="review"><h3>📚 Da ripassare</h3><div class="chips" style="justify-content:center">${missed.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div></div>`:''}
   <div class="row"><button class="btn green" id="again">🔁 Gioca ancora</button><button class="btn white" id="menu">🏠 Menu</button></div>
