@@ -84,11 +84,14 @@ h2{margin:0 0 14px;font-size:clamp(26px,4.4vw,36px);font-weight:900;color:#fff;t
 .chip{border:0;padding:10px 14px;border-radius:14px;background:#eef4fb;font-weight:800;font-size:16px;box-shadow:0 3px 0 #d3dfec}
 .chip.on{background:var(--yellow);box-shadow:0 3px 0 #d9a91d}
 .chip.big{background:#dff3ff}
-.diffs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.diff{border:0;border-radius:20px;padding:16px 8px;color:#fff;font-weight:900;font-size:22px;display:flex;flex-direction:column;align-items:center;gap:4px}
-.diff span{font-size:40px}
-.diff small{font-size:13px;font-weight:700;opacity:.95;line-height:1.2}
-.diff em{font-style:normal;font-size:15px;letter-spacing:1px}
+.diffs{display:flex;flex-direction:column;gap:14px;width:100%;max-width:520px;margin:0 auto}
+.diff{border:0;border-radius:22px;padding:16px 20px;color:#fff;font-weight:900;font-size:24px;display:flex;flex-direction:row;align-items:center;gap:16px;text-align:left;width:100%}
+.diff .di{font-size:46px;line-height:1;flex:0 0 auto}
+.diff .dt{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.diff small{font-size:15px;font-weight:700;opacity:.95;line-height:1.25}
+.diff em{font-style:normal;font-size:17px;letter-spacing:1px;flex:0 0 auto;background:rgba(255,255,255,.22);padding:6px 10px;border-radius:12px}
+.diffwrap{min-height:calc(100dvh - 140px);display:flex;align-items:center;justify-content:center}
+.diffwrap .card{width:100%;max-width:560px;text-align:center}
 .diff.d1{background:#2fc46a;box-shadow:0 5px 0 #22a456}.diff.d2{background:#ff9f3a;box-shadow:0 5px 0 #df7f1d}.diff.d3{background:#ff5a6e;box-shadow:0 5px 0 #d8394f}
 .diff:active{transform:translateY(4px);box-shadow:none}
 .diff[disabled]{opacity:.45}
@@ -99,7 +102,7 @@ h2{margin:0 0 14px;font-size:clamp(26px,4.4vw,36px);font-weight:900;color:#fff;t
 .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
 /* gioco */
 .game{flex:1;min-height:0;display:grid;gap:10px;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
-grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"top" "prompt" "map" "panel"}
+grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"top" "map" "prompt" "panel"}
 @media (orientation:landscape) and (min-width:760px){
  .game{grid-template-columns:minmax(0,1fr) 370px;grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"top top" "map prompt" "map panel"}
  .panel{align-content:start}
@@ -532,7 +535,7 @@ function world(w){
 
 function diffButtons(w,mode,area,descs){
  return `<div class="diffs">${Object.keys(DIFF).map(k=>{const d=DIFF[k];const b=SAVE.best[`${w}|${mode}|${area||'-'}|${k}`]||0;
-  return `<button class="diff ${d.cls}" data-d="${k}"><span>${d.ico}</span>${d.n}<small>${descs[k]}</small><em>${starsTxt(b)}</em></button>`}).join('')}</div>`}
+  return `<button class="diff ${d.cls}" data-d="${k}"><span class="di">${d.ico}</span><span class="dt">${d.n}<small>${descs[k]}</small></span><em>${starsTxt(b)}</em></button>`}).join('')}</div>`}
 
 const DESC_MO={facile:'le nazioni più famose',medio:'molte più nazioni',difficile:'tutte, anche le isole più piccole'};
 const DESC={
@@ -554,10 +557,10 @@ function setup(w,mode){
   app.querySelectorAll('.diff').forEach(b=>b.onclick=()=>{if(b.disabled)return;SFX.tap();const cfg={w:CN[w]?'mo':w,mode,diff:b.dataset.d,area:area()};
    if(mode==='puzzle'||mode==='regioni')go(puzzle,cfg);else go(quiz,cfg)})};
  if(w==='mo'||CN[w]){const area=CN[w]?w:'Tutto il mondo';
-  app.innerHTML=`<div class="screen">${clouds()}<div class="wrap" style="z-index:1">${top}<div class="card"><h3>Scegli il livello</h3>${diffButtons('mo',mode,area,DESC_MO)}</div></div></div>`;
+  app.innerHTML=`<div class="screen">${clouds()}<div class="wrap" style="z-index:1">${top}<div class="diffwrap"><div class="card"><h3>Scegli il livello</h3>${diffButtons('mo',mode,area,DESC_MO)}</div></div></div></div>`;
   wire(()=>area);return}
  if(w==='eu'||mode==='regioni'){
-  app.innerHTML=`<div class="screen">${clouds()}<div class="wrap" style="z-index:1">${top}<div class="card"><h3>Scegli il livello</h3>${diffButtons(w,mode,'-',DESC[mode])}</div></div></div>`;
+  app.innerHTML=`<div class="screen">${clouds()}<div class="wrap" style="z-index:1">${top}<div class="diffwrap"><div class="card"><h3>Scegli il livello</h3>${diffButtons(w,mode,'-',DESC[mode])}</div></div></div></div>`;
   wire(()=>'-');return}
  if(mode==='puzzle'){
   let sel=null;
@@ -567,7 +570,7 @@ function setup(w,mode){
    <div class="card"><h3 id="selt">Tocca una regione sulla mappa 👇</h3>
    <svg class="medalmap" viewBox="-10 -10 ${IT.w+20} ${IT.h+20}" style="background:var(--sea);border-radius:16px">${IT.reg.map(r=>`<path d="${r.d}" data-r="${esc(r.n)}" style="fill:${medal(areaOf(r.n))}"/>`).join('')}</svg>
    <div class="legend"><span><i style="background:#e0a26a"></i>Bronzo = facile</span><span><i style="background:#c9d3df"></i>Argento = medio</span><span><i style="background:#ffcf3a"></i>Oro = difficile</span></div></div>
-   <div class="card"><h3>Scegli il livello</h3><div id="dd"></div></div></div></div>`;
+   <div class="card" style="text-align:center"><h3>Scegli il livello</h3><div id="dd"></div></div></div></div>`;
   const dd=app.querySelector('#dd');
   const draw=()=>{dd.innerHTML=diffButtons(w,mode,sel||'-',DESC.puzzle);if(!sel)dd.querySelectorAll('.diff').forEach(b=>b.disabled=true);wire(()=>sel)};
   draw();
@@ -580,7 +583,7 @@ function setup(w,mode){
  const areas=['Tutta Italia','Nord','Centro','Sud e Isole',...REGAREAS];
  app.innerHTML=`<div class="screen">${clouds()}<div class="wrap" style="z-index:1">${top}
   <div class="card"><h3>Dove vuoi giocare?</h3><div class="chips">${areas.map((a,i)=>`<button class="chip ${i<4?'big':''} ${a===sel?'on':''}" data-a="${esc(a)}">${a}${bestArea(w,mode,a)}</button>`).join('')}</div></div>
-  <div class="card"><h3>Scegli il livello</h3><div id="dd"></div></div></div></div>`;
+  <div class="card" style="text-align:center"><h3>Scegli il livello</h3><div id="dd"></div></div></div></div>`;
  const dd=app.querySelector('#dd');const draw=()=>{dd.innerHTML=diffButtons(w,mode,sel,DESC[mode]);wire(()=>sel)};draw();
  app.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{SFX.tap();sel=c.dataset.a;app.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));draw()});
 }
