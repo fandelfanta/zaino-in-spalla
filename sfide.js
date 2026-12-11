@@ -32,12 +32,13 @@ const THEMES=[
  {t:'Nazioni del mondo',ico:'🌐',cfg:{w:'mo',mode:'nazioni',area:'Tutto il mondo',diff:'facile'}},
  {t:'Capitali del mondo',ico:'🏛️',cfg:{w:'mo',mode:'capitali',area:'Tutto il mondo',diff:'facile'}},
  {t:'Bandiere del mondo',ico:'🚩',cfg:{w:'mo',mode:'bandiere',area:'Tutto il mondo',diff:'facile'}},
- {t:'Italia fisica',ico:'⛰️',cfg:{w:'fi',mode:'fmista',area:'Tutto'}}];
+ {t:'Italia fisica',ico:'⛰️',cfg:{w:'fi',mode:'fmista',area:'Tutto'}},
+ {t:'Europa fisica',ico:'🏔️',cfg:{w:'fe',mode:'fmista',area:'Tutto'}}];
 const NQ=12;
-// fino alla settimana 50 del 2026 giravano 7 temi; dalla 51 sono 8 e si parte dall'Italia fisica
+// fino alla settimana 50 del 2026 giravano 7 temi; dalla 51 girano tutti, partendo dall'Italia fisica
 const themeOf=week=>{const y=parseInt(week,10)||0,w=parseInt(String(week).split('W')[1],10)||0;
  return y*100+w<202651?THEMES[w%7]:THEMES[(((y-2026)*53+w-51+7)%THEMES.length+THEMES.length)%THEMES.length]};
-const loadTh=th=>th.cfg.w==='mo'?loadMondo():th.cfg.w==='fi'?loadFisica():Promise.resolve();
+const loadTh=th=>th.cfg.w==='mo'?loadMondo():th.cfg.w==='fi'||th.cfg.w==='fe'?loadFisica(th.cfg.w):Promise.resolve();
 const mmss=ms=>{const s=Math.round((ms||0)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const medal=i=>['🥇','🥈','🥉'][i]||`<span class="pos">${i+1}</span>`;
 
