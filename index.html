@@ -407,6 +407,19 @@ grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto auto;grid-t
 .stcard .ic{font-size:38px;line-height:1;flex:0 0 46px;text-align:center}
 .stcard b{display:block;font-size:19px;font-weight:900}.stcard em{display:block;font-style:normal;font-weight:800;color:#b5835a;font-size:14px;margin:2px 0 4px}
 .stcard small{display:block;color:var(--ink);font-weight:600;font-size:15px;line-height:1.3}
+
+/* ---- storia sulla mappa ---- */
+.map .it.f-area{fill:rgba(255,150,70,.32)!important;stroke:#c0602a;stroke-width:1.3}
+.map .it.f-impero{fill:rgba(150,80,220,.07)!important;stroke:#8a3fd1;stroke-width:2.2;stroke-dasharray:7 5}
+.map .it.f-linea{stroke:#8a3fd1;stroke-width:4;stroke-dasharray:8 5}
+.map .mk.f-citta{fill:#d0504a!important}
+
+/* ---- dizionario e album ---- */
+.stamp .dp{font-size:38px;line-height:1;height:46px;display:grid;place-items:center}.stamp .dp .sw{width:40px;height:40px}.stamp .dp .txt{font-size:28px;font-weight:900;color:var(--blue2)}
+.stamp small{color:var(--soft);font-weight:700;font-size:13px;line-height:1.15;margin-top:-4px;text-align:center}
+.stamp.dim{opacity:.55}
+.modal .box .bigico{font-size:64px;line-height:1.1}
+.modal .box .dsc{font-weight:700;font-size:17px;line-height:1.35;color:var(--ink);margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -454,7 +467,7 @@ function save(){try{localStorage.setItem('zaino_save_'+PL.cur,JSON.stringify(SAV
  const me=PL.list.find(p=>p.pid===PL.cur);if(me){me.nick=SAVE.name;me.avatar=SAVE.avatar;me.pts=SAVE.pts;savePL()}}
 function switchPlayer(pid){PL.cur=pid;savePL();loadSave();if(window.SFIDE)SFIDE.reload()}
 const gx=(f,m)=>SAVE.g==='m'?m:f;
-const RANKS=[[0,'🌱',['Esploratrice in erba','Esploratore in erba']],[150,'🎒',['Giovane viaggiatrice','Giovane viaggiatore']],[500,'🧭',['Navigatrice','Navigatore']],[1200,'🗺️',['Cartografa','Cartografo']],[2500,'🏆',['Grande esploratrice','Grande esploratore']],[5000,'👑',['Regina della geografia','Re della geografia']]];
+const RANKS=[[0,'🌱',['Esploratrice in erba','Esploratore in erba']],[150,'🎒',['Giovane viaggiatrice','Giovane viaggiatore']],[500,'🧭',['Navigatrice','Navigatore']],[1200,'🗺️',['Cartografa','Cartografo']],[2500,'🏆',['Grande esploratrice','Grande esploratore']],[5000,'👑',['Regina dello zaino','Re dello zaino']]];
 function rank(p){let i=0;while(i+1<RANKS.length&&p>=RANKS[i+1][0])i++;const r=RANKS[i],n=RANKS[i+1];
  return{ico:r[1],t:gx(...r[2]),next:n?n[0]:null,pct:n?Math.round((p-r[0])/(n[0]-r[0])*100):100}}
 function stampCount(){let n=0;for(const k in SAVE.stamps)n+=Object.keys(SAVE.stamps[k]).length;return n}
@@ -486,18 +499,76 @@ function confetti(n){const c=document.createElement('canvas');c.className='confe
  if(t-t0<3600)requestAnimationFrame(f);else c.remove()})(t0)}
 
 /* ---------- mascotte ---------- */
-function mascot(mood,size){const happy=mood!=='sad';return `<svg class="buddy-big" width="${size}" height="${size}" viewBox="0 0 120 120">
-<defs><clipPath id="gc${size}"><circle cx="60" cy="62" r="46"/></clipPath></defs>
-<ellipse cx="60" cy="113" rx="30" ry="5" fill="rgba(0,40,90,.15)"/>
-<circle cx="60" cy="62" r="46" fill="#4fb3ff"/>
-<g clip-path="url(#gc${size})" fill="#5fd38a"><path d="M20 40c10-14 30-16 36-6s-4 14-14 16-12 14-20 10-8-12-2-20z"/><path d="M70 22c12-2 26 6 30 18s-8 10-14 6-14 2-18-6 0-16 2-18z"/><path d="M62 80c8-6 22-4 26 4s-6 18-16 18-16-14-10-22z"/></g>
-<circle cx="60" cy="62" r="46" fill="none" stroke="#2a7fd6" stroke-width="4"/>
-<path d="M26 30c4-16 64-16 68 0z" fill="#ffb03a" stroke="#d98a12" stroke-width="3"/><rect x="18" y="27" width="84" height="8" rx="4" fill="#ff8a3a"/>
-<ellipse cx="45" cy="58" rx="9" ry="11" fill="#fff"/><ellipse cx="75" cy="58" rx="9" ry="11" fill="#fff"/>
-<circle cx="47" cy="60" r="5" fill="#22304f"/><circle cx="77" cy="60" r="5" fill="#22304f"/><circle cx="49" cy="58" r="1.8" fill="#fff"/><circle cx="79" cy="58" r="1.8" fill="#fff"/>
-<circle cx="36" cy="74" r="6" fill="#ff8fb0" opacity=".7"/><circle cx="84" cy="74" r="6" fill="#ff8fb0" opacity=".7"/>
-${happy?'<path d="M47 76q13 13 26 0" fill="#c2334c" stroke="#22304f" stroke-width="3" stroke-linecap="round"/>':'<ellipse cx="60" cy="80" rx="6" ry="5" fill="#22304f"/>'}
-</svg>`}
+/* personaggi: il mondo (geografia), il gufo con l'elmo greco (storia), il bulldog con la bombetta (inglese) */
+let MASC='geo';
+function mascot(mood,size,who){const happy=mood!=='sad';who=who||MASC;const u=who+size;
+ const eyes=(lx,rx,y,r,pr,col)=>`<circle cx="${lx}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${rx}" cy="${y}" r="${r}" fill="#fff"/>
+  <circle cx="${lx+1.5}" cy="${y+1.5}" r="${pr}" fill="${col||'#22304f'}"/><circle cx="${rx+1.5}" cy="${y+1.5}" r="${pr}" fill="${col||'#22304f'}"/>
+  <circle cx="${lx+3}" cy="${y-.5}" r="${pr*.38}" fill="#fff"/><circle cx="${rx+3}" cy="${y-.5}" r="${pr*.38}" fill="#fff"/>`;
+ const sad=(lx,rx,y,r,c)=>happy?'':`<path d="M${lx-r-1} ${y}a${r+1} ${r+1} 0 0 1 ${2*r+2} 0z" fill="${c}"/><path d="M${rx-r-1} ${y}a${r+1} ${r+1} 0 0 1 ${2*r+2} 0z" fill="${c}"/>
+  <path d="M${lx-r} ${y-r-3}l${2*r-2} -4M${rx+r} ${y-r-3}l${-2*r+2} -4" stroke="#22304f" stroke-width="3" stroke-linecap="round"/>`;
+ let b='';
+ if(who==='st'){ // gufo di Atena con elmo corinzio
+  b=`<ellipse cx="60" cy="114" rx="28" ry="4.5" fill="rgba(60,30,0,.18)"/>
+  <path d="M27 64c-9 12-9 30 3 41 5-13 5-28-3-41zM93 64c9 12 9 30-3 41-5-13-5-28 3-41z" fill="#6b4c33"/>
+  <ellipse cx="60" cy="74" rx="33" ry="37" fill="#8c6a4c"/>
+  <ellipse cx="60" cy="86" rx="21" ry="22" fill="#efdcb8"/>
+  <path d="M51 80l3 3 3-3M63 80l3 3 3-3M54 90l3 3 3-3M60 90l3 3 3-3M57 99l3 3 3-3" fill="none" stroke="#c9a77a" stroke-width="2" stroke-linecap="round"/>
+  <ellipse cx="50" cy="111" rx="6" ry="3.5" fill="#f2a93b"/><ellipse cx="70" cy="111" rx="6" ry="3.5" fill="#f2a93b"/>
+  <circle cx="46" cy="62" r="14.5" fill="#f6ead2"/><circle cx="74" cy="62" r="14.5" fill="#f6ead2"/>
+  <circle cx="46" cy="62" r="10" fill="#fff" stroke="#f2a93b" stroke-width="3"/><circle cx="74" cy="62" r="10" fill="#fff" stroke="#f2a93b" stroke-width="3"/>
+  <circle cx="47.5" cy="63.5" r="5.5" fill="#22304f"/><circle cx="75.5" cy="63.5" r="5.5" fill="#22304f"/><circle cx="49.5" cy="61" r="2" fill="#fff"/><circle cx="77.5" cy="61" r="2" fill="#fff"/>
+  ${sad(46,74,62,10,'#8c6a4c')}
+  <path d="M55 73l5 ${happy?9:6} 5-${happy?9:6}z" fill="#f2a93b" stroke="#d98a12" stroke-width="1.5" stroke-linejoin="round"/>
+  <g transform="translate(0,-7)"><path d="M33 28c4-23 50-23 54 0-9-6-45-6-54 0z" fill="#d93a3a"/><path d="M38 25c6-9 38-9 44 0" fill="none" stroke="#a82626" stroke-width="2"/>
+  <rect x="56" y="27" width="8" height="7" rx="2" fill="#b07a22"/>
+  <path d="M24 52c0-27 72-27 72 0v3c-6-3-11-3-14 0H38c-3-3-8-3-14 0z" fill="#e0a83f" stroke="#a8741f" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M24 55v15c3 5 9 5 11 0V55zM96 55v15c-3 5-9 5-11 0V55z" fill="#d49a33" stroke="#a8741f" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="57.5" y="48" width="5" height="17" rx="2.5" fill="#d49a33" stroke="#a8741f" stroke-width="2"/>
+  <path d="M33 41c8-6 46-6 54 0" fill="none" stroke="#f5d07a" stroke-width="3" stroke-linecap="round" opacity=".8"/></g>
+  ${happy?'<circle cx="33" cy="76" r="5" fill="#ff8fb0" opacity=".55"/><circle cx="87" cy="76" r="5" fill="#ff8fb0" opacity=".55"/>':''}`}
+ else if(who==='en'){ // bulldog inglese con bombetta e sciarpa
+  b=`<ellipse cx="60" cy="114" rx="30" ry="4.5" fill="rgba(0,20,60,.16)"/>
+  <path d="M28 96c12 10 52 10 64 0l2 11c-13 9-55 9-68 0z" fill="#1f4fa8"/>
+  <path d="M34 100l52 4M60 97v12" stroke="#fff" stroke-width="5"/><path d="M34 100l52 4M60 97v12" stroke="#d62b3a" stroke-width="2.4"/>
+  <path d="M84 100l6 15 6-4-4-13z" fill="#1f4fa8"/><path d="M86 104l6 9" stroke="#d62b3a" stroke-width="2.4"/>
+  <path d="M25 50c-10-3-15 9-10 19 5-2 10-9 14-12zM95 50c10-3 15 9 10 19-5-2-10-9-14-12z" fill="#a86f3a"/>
+  <ellipse cx="60" cy="66" rx="38" ry="33" fill="#e9b87a"/>
+  <path d="M45 46q15-6 30 0M49 52q11-4 22 0" fill="none" stroke="#c48a4e" stroke-width="2.4" stroke-linecap="round"/>
+  <ellipse cx="60" cy="81" rx="25" ry="16" fill="#f8e6c8"/>
+  ${eyes(43,77,62,7.5,4.3)}
+  ${sad(43,77,62,7.5,'#e9b87a')}
+  <ellipse cx="60" cy="72" rx="9.5" ry="6.5" fill="#2b2b35"/><ellipse cx="57" cy="70" rx="3" ry="1.6" fill="#fff" opacity=".6"/>
+  <path d="M60 78v3" stroke="#2b2b35" stroke-width="2.4" stroke-linecap="round"/>
+  ${happy?`<path d="M46 83q14 12 28 0" fill="#c2334c" stroke="#2b2b35" stroke-width="2.6" stroke-linecap="round"/><path d="M50 84l2.5-5 2.5 5zM65 84l2.5-5 2.5 5z" fill="#fff"/>`
+   :`<path d="M49 89q11-8 22 0" fill="none" stroke="#2b2b35" stroke-width="2.8" stroke-linecap="round"/>`}
+  ${happy?'<circle cx="31" cy="76" r="5.5" fill="#ff8fb0" opacity=".5"/><circle cx="89" cy="76" r="5.5" fill="#ff8fb0" opacity=".5"/>':''}
+  <g transform="rotate(-9 60 32)"><ellipse cx="60" cy="36" rx="27" ry="6" fill="#22232b"/><path d="M40 36c0-22 40-22 40 0z" fill="#30323e"/>
+  <rect x="40" y="29" width="40" height="5.5" fill="#c62f3a"/></g>`}
+ else{ // il mondo esploratore
+  b=`<defs><radialGradient id="go${u}" cx="38%" cy="34%" r="75%"><stop offset="0" stop-color="#8fd8ff"/><stop offset="1" stop-color="#2a86e0"/></radialGradient>
+   <clipPath id="gc${u}"><circle cx="60" cy="64" r="44"/></clipPath></defs>
+  <ellipse cx="60" cy="114" rx="30" ry="4.5" fill="rgba(0,40,90,.15)"/>
+  <circle cx="60" cy="64" r="44" fill="url(#go${u})"/>
+  <g clip-path="url(#gc${u})">
+   <g fill="none" stroke="#fff" stroke-width="1.2" opacity=".22"><ellipse cx="60" cy="64" rx="20" ry="44"/><ellipse cx="60" cy="64" rx="38" ry="44"/><path d="M16 46h88M16 64h88M16 82h88"/></g>
+   <g fill="#63d68f" stroke="#3fb36b" stroke-width="1.5" stroke-linejoin="round">
+    <path d="M47 38c5-4 13-3 17 1 4-2 10-1 12 3s-3 6-8 6c-2 3-7 4-10 2-4 1-9 0-11-3s-2-6 0-9z"/>
+    <path d="M52 58c7-3 16-2 20 3 3 4 2 9-1 13-2 5-3 11-7 16-3 4-6 2-7-3-1-6-4-9-6-14-2-6-3-12 1-15z"/>
+    <path d="M78 34c8-3 20 1 26 9v14c-5-1-9 2-13 0-5-2-9 1-12-3-3-5-6-14-1-20z"/>
+    <path d="M16 46c6-3 12-1 14 4s-2 9-4 13-1 10-4 13-6-3-6-8z"/>
+    <path d="M86 84c5-2 10 0 11 4s-3 6-7 6-7-6-4-10z"/></g>
+  </g>
+  <ellipse cx="42" cy="43" rx="12" ry="6.5" fill="#fff" opacity=".3" transform="rotate(-32 42 43)"/>
+  <circle cx="60" cy="64" r="44" fill="none" stroke="#1f6fc2" stroke-width="3.5"/>
+  ${eyes(45,75,60,9,5)}
+  ${sad(45,75,60,9,'#4aa6f0')}
+  <circle cx="35" cy="75" r="5.5" fill="#ff8fb0" opacity=".6"/><circle cx="85" cy="75" r="5.5" fill="#ff8fb0" opacity=".6"/>
+  ${happy?'<path d="M48 76q12 12 24 0" fill="#c2334c" stroke="#22304f" stroke-width="3" stroke-linecap="round"/>':'<path d="M50 82q10-7 20 0" fill="none" stroke="#22304f" stroke-width="3" stroke-linecap="round"/>'}
+  <ellipse cx="60" cy="27" rx="35" ry="7.5" fill="#cfa45c" stroke="#9c7533" stroke-width="2.5"/>
+  <path d="M39 27c0-17 42-17 42 0z" fill="#e6c27a" stroke="#9c7533" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M39.5 22.5h41v4.5h-41z" fill="#7a5a3a"/><circle cx="74" cy="24.7" r="2.6" fill="#e0453a"/>`}
+ return `<svg class="buddy-big" width="${size}" height="${size}" viewBox="0 0 120 120">${b}</svg>`}
 
 /* ---------- colori ---------- */
 const PAL=['#ff8f8f','#ffd25e','#7fd68e','#6fb8ff','#c38dff','#ffae5e','#5fd6d6','#ff8fc4','#b6dc6a','#9b8cff'];
@@ -660,7 +731,7 @@ new MutationObserver(fitLater).observe(app,{childList:true,subtree:true});addEve
 function clouds(){return '<div class="clouds"><i></i><i></i><i></i></div>'}
 
 function home(){
- const r=rank(SAVE.pts);
+ MASC=SAVE.mat==='en'?'en':SAVE.mat==='st'?'st':'geo';const r=rank(SAVE.pts);
  app.innerHTML=`<div class="screen home">${clouds()}<div class="wrap">
   <div class="hero">${mascot('happy',120)}<div><h1>Zaino in Spalla <span id="zbag">🎒</span></h1><button class="hello" id="hello" style="border:0">${SAVE.avatar?esc(SAVE.avatar)+' ':''}Ciao, ${esc(SAVE.name||gx('esploratrice','esploratore'))}! · 👥 cambia</button></div></div>
   <div class="rankbox"><div class="ico">${r.ico}</div><div style="flex:1"><b>${r.t}</b><div class="bar"><i style="width:0"></i></div>
@@ -674,7 +745,7 @@ function home(){
   <div class="worlds conts">${Object.keys(UNLOCK).map(k=>{const o=isOpen(k),c=CN[k]||{bg:'',ico:'🌐',short:'Mondo intero',sub:'Tutti insieme!'};
    return `<button class="world ${k==='mo'?'mo':'ct'}${o?'':' locked'}" data-w="${k}"${c.bg?` style="background:${c.bg}"`:''}>${o?'':'<span class="lk">🔒</span>'}<span class="wico">${c.ico}</span><b>${c.short}</b><small>${o?c.sub:'Servono '+UNLOCK[k]+' ⭐'}</small></button>`}).join('')}</div>`}
   ${window.SFIDE?SFIDE.homeCard():''}
-  <div class="row hrow"><button class="btn white" id="pass">🛂 Il mio passaporto · ${stampCount()} timbri</button><button class="btn white" id="mute">${SAVE.mute?'🔇<span class="mt"> Suoni spenti</span>':'🔊<span class="mt"> Suoni accesi</span>'}</button></div>
+  <div class="row hrow">${passBtn()}<button class="btn white" id="mute">${SAVE.mute?'🔇<span class="mt"> Suoni spenti</span>':'🔊<span class="mt"> Suoni accesi</span>'}</button></div>
  </div></div>`;
  requestAnimationFrame(()=>{const b=app.querySelector('.bar i');if(b)b.style.width=r.pct+'%'});
  app.querySelectorAll('.world[data-w]').forEach(b=>b.onclick=()=>{const w=b.dataset.w;
@@ -687,11 +758,13 @@ function home(){
   if(m==='ascolto'&&!voiceOK()){SFX.ko();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');b.querySelector('small').textContent='Manca la voce inglese';return}
   SFX.tap();b.querySelector('small').textContent='⏳ Carico…';loadInglese().then(()=>go(setupEN,m)).catch(()=>{b.querySelector('small').textContent='Non riesco a caricarlo, riprova'})});
  app.querySelectorAll('.world[data-st]').forEach(b=>b.onclick=()=>{const m=b.dataset.st;
-  if(m==='mappa'){SFX.ko();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');return}
-  SFX.tap();b.querySelector('small').textContent='⏳ Carico…';loadStoria().then(()=>go(setupST,m)).catch(()=>{b.querySelector('small').textContent='Non riesco a caricarlo, riprova'})});
+  SFX.tap();b.querySelector('small').textContent='⏳ Carico…';loadStoria().then(()=>m==='mappa'?loadSTM():0).then(()=>go(setupST,m)).catch(()=>{b.querySelector('small').textContent='Non riesco a caricarlo, riprova'})});
  app.querySelector('#hello').onclick=()=>{SFX.tap();go(players)};
  app.querySelector('#mute').onclick=()=>{SAVE.mute=!SAVE.mute;save();home();SFX.tap()};
- app.querySelector('#pass').onclick=()=>{SFX.tap();go(passport)};
+ app.querySelector('#pass').onclick=()=>{SFX.tap();const b=app.querySelector('#pass');
+  if(SAVE.mat==='en')return loadInglese().then(()=>go(dizionario)).catch(()=>{b.textContent='Non riesco a caricarlo, riprova'});
+  if(SAVE.mat==='st')return loadStoria().then(loadSTMAP).then(()=>go(album)).catch(()=>{b.textContent='Non riesco a caricarlo, riprova'});
+  go(passport)};
 }
 
 const MODES={
@@ -727,8 +800,8 @@ const CN={AF:{n:'Africa',short:'Africa',ico:'🦁',art:"l'Africa",sub:'54 nazion
  SA:{n:'America del Sud',short:'Sud America',ico:'🦜',art:"il Sud America",sub:'12 nazioni',bg:'linear-gradient(150deg,#6fd67a,#2fa14a)'},
  OC:{n:'Oceania',short:'Oceania',ico:'🦘',art:"l'Oceania",sub:'14 nazioni',bg:'linear-gradient(150deg,#41d1c0,#13a08f)'}};
 const UNLOCK={SA:5,NA:10,OC:15,AF:20,AS:25,mo:30};
-function starTot(){let s=0;for(const k in SAVE.best)if(!k.startsWith('en|')&&!k.startsWith('st|'))s+=SAVE.best[k]||0;return s}
-function starST(){let s=0;for(const k in SAVE.best)if(k.startsWith('st|'))s+=SAVE.best[k]||0;return s}
+function starTot(){let s=0;for(const k in SAVE.best)if(!k.startsWith('en|')&&!/^stm?\|/.test(k))s+=SAVE.best[k]||0;return s}
+function starST(){let s=0;for(const k in SAVE.best)if(/^stm?\|/.test(k))s+=SAVE.best[k]||0;return s}
 function starEN(){let s=0;for(const k in SAVE.best)if(k.startsWith('en|'))s+=SAVE.best[k]||0;return s}
 const isOpen=w=>SAVE.tutto||starTot()>=(UNLOCK[w]||0);
 function secretCode(){
@@ -892,9 +965,9 @@ function buildIT(cfg){
   return{type:'opts',text:`Di quale provincia è questa targa?<br>${plate(id,'big')}`,ans:id,opts:dis(id,simPlate).map(x=>({id:x,html:esc(PROV[x].n)}))};
  })}
 
-function quiz(cfg){
+function quiz(cfg){MASC=cfg.w==='stm'?'st':'geo';
  const isFI=isFis(cfg.w),isEU=!isFI&&cfg.w!=='it';if(isEU)useDS(cfg.w);if(isFI)useFis(cfg.w);const L=gameLayout();const F=isFI?fis():null;let FL=null;
- let qs;if(cfg.seed!=null)RND=seeded(cfg.seed);try{if(isFI){const r=buildFI(cfg);qs=r.qs;FL=r.list}else qs=isEU?buildEU(cfg):buildIT(cfg)}finally{RND=Math.random}
+ let qs;if(cfg.seed!=null)RND=seeded(cfg.seed);try{if(isFI){const r=cfg.w==='stm'?buildSTM(cfg):buildFI(cfg);qs=r.qs;FL=r.list}else qs=isEU?buildEU(cfg):buildIT(cfg)}finally{RND=Math.random}
  const G=newState(cfg,qs.length);G.correct=0;G.ms=0;
  let m,home;
  if(isFI){m=mapFisica(L.mapbox,FL);home=m.home}
@@ -903,7 +976,7 @@ function quiz(cfg){
   m=mapItaly(L.mapbox,{home,on:p=>ids.has(p.id),regOutline:areaRegs(cfg.area)});
 }
  L.bindZoom(m);CUR={destroy(){m.destroy()}};
- L.quit.onclick=()=>cfg.challenge&&window.SFIDE?go(SFIDE.home):go(world,wOf(cfg));
+ L.quit.onclick=()=>cfg.challenge&&window.SFIDE?go(SFIDE.home):cfg.w==='stm'?go(setupST,'mappa'):go(world,wOf(cfg));
  const name=id=>isFI?(F[id]?F[id].n:String(id).replace(/^[rR]:/,'')):isEU?CTRY[id].n:PROV[id].n;
  const qname=()=>q.missName||name(q.subj||q.ans);
  const secs=20;let q,tries,t0,locked;
@@ -957,6 +1030,7 @@ function quiz(cfg){
   if(cfg.diff==='difficile')t0=startTimer(L,secs);else t0=performance.now()}
  function done(id,ok){locked=true;G.i++;G.ms+=Math.round(performance.now()-t0);if(ok&&!tries)G.correct++;progress(G,L);L.timer.innerHTML='';
   if(ok&&isEU&&q.stamp)addStamp(id,q.stamp);
+  if(ok&&cfg.w==='stm'&&F[id]&&F[id].card)stampST(F[id].card,'m');
   const last=G.i>=G.total;const b=document.createElement('button');b.className='btn green avanti';
   b.textContent=last?'Vedi il risultato 🏆':'Avanti ▶';b.onclick=()=>{SFX.tap();next()};L.panel.appendChild(b)}
  function answerOpt(b){if(locked)return;const id=b.dataset.id;
@@ -965,7 +1039,9 @@ function quiz(cfg){
   else{b.classList.add('bad');SFX.ko();miss(G,L,qname());L.say(pick(MSG_SHOW),'sad');
    L.panel.querySelectorAll('.opt').forEach(x=>{if(x.dataset.id===q.ans)x.classList.add('good');else if(x!==b)x.classList.add('dim')});
    reveal(q.subj||q.ans,false);done(q.ans,false)}}
- m.onTap=(id)=>{if(!q||q.type!=='tap'||locked||!id)return;
+ m.onTap=(id,x,y)=>{if(cfg.w==='stm'&&q&&q.type==='tap'&&id!==q.ans&&x!=null&&F[q.ans]){const[ux,uy]=m.toUnits(x,y),A=F[q.ans];
+   if(A.k==='point'){if(Math.hypot(ux-A.p[0],uy-A.p[1])<13*m.upp())id=q.ans}else if(A.k==='poly'){try{if(m.items[q.ans].el.isPointInFill(new DOMPoint(ux,uy)))id=q.ans}catch(e){}}}
+  if(!q||q.type!=='tap'||locked||!id)return;
   if(id===q.ans){m.cls(id,'good',true);award(G,L,tries,cfg.diff==='difficile'?timeBonus(t0,secs):0);reveal(id,true);done(id,true);return}
   tries++;SFX.ko();m.cls(id,'bad',true);m.label(id,name(id));later(()=>{m.cls(id,'bad',false);m.unlabel(id)},1300);
   const maxT=cfg.tries||DIFF[cfg.diff].tries;const h=L.panel.querySelector('.hearts');if(h)h.textContent='❤️'.repeat(Math.max(0,maxT-tries))+'🤍'.repeat(Math.min(tries,maxT));
@@ -977,7 +1053,7 @@ function quiz(cfg){
 /* =========================================================
    PUZZLE (trascina i pezzi al posto giusto)
    ========================================================= */
-function puzzle(cfg){
+function puzzle(cfg){MASC='geo';
  const L=gameLayout();const reg=cfg.mode==='regioni';const diff=cfg.diff;
  const items=reg?IT.reg.map(r=>({id:r.n,n:r.n,d:r.d,p:r.p,b:r.b})):areaProvs(cfg.area).map(p=>({id:p.id,n:p.n,d:p.d,p:p.p,b:p.b}));
  const PC=greedy(items.map(i=>i.id),id=>(reg?REG[id].nb:PROV[id].nb).filter(x=>items.some(i=>i.id===x)),PAL.length);
@@ -1062,7 +1138,7 @@ function finish(G){
  app.querySelectorAll('.stars span').forEach((s,i)=>{if(i<stars)later(()=>{s.classList.add('on');SFX.pick()},400+i*350)});
  later(()=>{if(stars>=2){SFX.win();confetti()}},400+stars*350);
  app.querySelector('#again').onclick=()=>go(cfg.w==='st'?quizST:cfg.w==='en'?quizEN:cfg.mode==='puzzle'||cfg.mode==='regioni'?puzzle:cfg.mode==='fordina'?ordina:quiz,cfg);
- app.querySelector('#menu').onclick=()=>cfg.w==='st'?go(setupST,cfg.mode):cfg.w==='en'?go(setupEN,cfg.mode):go(world,wOf(cfg));
+ app.querySelector('#menu').onclick=()=>cfg.w==='st'||cfg.w==='stm'?go(setupST,cfg.mode):cfg.w==='en'?go(setupEN,cfg.mode):go(world,wOf(cfg));
 }
 
 /* =========================================================
@@ -1103,12 +1179,12 @@ const FREC_MO=[['v_eve','vetta','Qual è la montagna più alta del mondo?'],['m_
  ['l_baj','lago','Qual è il lago più profondo del mondo?'],['d_sah','deserto','Qual è il deserto caldo più grande del mondo?'],['d_ata','deserto','Qual è il deserto più secco del mondo?'],
  ['i_gro','isola',"Qual è l'isola più grande del mondo?"],['f_amz','fiume','Qual è il fiume con più acqua del mondo?'],['c_and','monti','Qual è la catena montuosa più lunga del mondo?'],
  ['c_him','monti','Qual è la catena con le montagne più alte del mondo?'],['l_mor','lago','Dove si trova il punto più basso della Terra?'],['i_gbc','isola','Qual è la barriera corallina più grande del mondo?']];const FISV={};
-function useFis(w){FI=null;if(!isCont(w)){window.FIS=w==='fe'?window.FISEU:window.FISIT;return}
+function useFis(w){FI=null;if(w==='stm'){window.FIS=STFIS;return}if(!isCont(w)){window.FIS=w==='fe'?window.FISEU:window.FISIT;return}
  if(!FISV[w]){const ct=w.slice(1),all=ct==='MO',M=window.FISMO,cs=MONDO.c.filter(c=>all||c.ct===ct),nm={};MONDO.c.forEach(c=>nm[c.id]=c.n);const f=M.f.filter(x=>all||x.cts.includes(ct)),ids=new Set(f.map(x=>x.id));
   FISV[w]={f,city:M.city,cityr:Object.fromEntries(Object.entries(M.cityr).filter(([c,r])=>ids.has(r))),rec:all?FREC_MO:M.rec[ct],place:'nazione',places:cs.map(c=>c.n),
    pnb:Object.fromEntries(cs.map(c=>[c.n,(c.nb||[]).map(x=>nm[x]).filter(Boolean)])),ct,world:true}}
  window.FIS=FISV[w]}
-const isFis=w=>w==='fi'||w==='fe'||isCont(w);
+const isFis=w=>w==='fi'||w==='fe'||w==='stm'||isCont(w);
 function contHome(ct){let b=[1e9,1e9,-1e9,-1e9];const ext=q=>{b=[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[2]),Math.max(b[3],q[3])]};
  MONDO.c.filter(c=>c.ct===ct&&c.id!=='RU').forEach(c=>[c.p,c.cp].forEach(q=>ext([q[0],q[1],q[0],q[1]])));FIS.f.filter(f=>f.t!=='mare').forEach(f=>ext(f.b));
  const px=(b[2]-b[0])*.06+4,py=(b[3]-b[1])*.06+4;return[b[0]-px,b[1]-py,b[2]+px,b[3]+py]}
@@ -1134,10 +1210,10 @@ function fisLearn(f){const F=fis();let s='';
  else if(f.t==='vetta'||f.t==='vulcano')s=`${f.m.toLocaleString('it-IT')} metri · ${esc(f.regs)}<br>${esc(f.desc)}`;
  else if(f.t==='mare')s=f.reg?`Bagna: ${esc(f.reg.join(', '))}`:'';
  else s=`${esc(f.desc||'')}${f.vette?'<br>Vette: '+esc(f.vette):''}${f.reg?'<br>'+esc(f.reg.join(', ')):f.regs?'<br>'+esc(f.regs):''}`;
- return `<div class="learn"><span style="font-size:46px;line-height:1">${FICO[f.t]}</span><div>${esc(f.n)}<small>${s}</small></div></div>`}
+ return `<div class="learn"><span style="font-size:46px;line-height:1">${f.ico||FICO[f.t]}</span><div>${esc(f.n)}<small>${s}</small></div></div>`}
 function mapFisica(host,list){
  const wo=!!FIS.world,eu=!wo&&!!FIS.places,DS=wo?MONDO:EU,W=wo||eu?DS.w:IT.w,H=wo||eu?DS.h:IT.h;const full=[0,0,W,H];
- const m=new MapView(host,{full,home:wo&&FIS.ct!=='MO'?contHome(FIS.ct):full,maxZoom:wo?80:eu?40:14});if(wo||eu)m.bg(DS.bg);
+ const m=new MapView(host,{full,home:FIS.home||(wo&&FIS.ct!=='MO'?contHome(FIS.ct):full),maxZoom:wo?80:eu?40:14});if(wo||eu)m.bg(DS.bg);
  const put=f=>{const pt=f.k==='point';const it=m.add(f.id,f.d,{p:f.p,b:f.b,a:f.a||0,marker:pt,small:pt,cls:`f-${f.t} f-${f.k}`});
   if(it.mk)it.mk.classList.add('f-'+f.t);if(pt)it.r=wo?(FIS.ct==='MO'?5:8):eu?9:11;
   if(f.k==='line'||(f.k==='poly'&&f.t!=='mare'&&(f.a||0)<400))m.gIt.appendChild(S('path',{d:f.d,'data-id':f.id,class:'hit'}));return it};
@@ -1189,7 +1265,7 @@ function buildFI(cfg){
   list=uq(vis.concat(set));
  }
  return{qs,list}}
-function ordina(cfg){
+function ordina(cfg){MASC='geo';
  useFis(cfg.w);const L=gameLayout();const F=fis(),lv=FLV[cfg.diff],k={facile:3,medio:4,difficile:5}[cfg.diff],secs=30;
  const KIND=[{t:['fiume'],v:'km',u:' km',txt:'dal più <b>lungo</b> al più corto',ico:'🏞️'},{t:['lago'],v:'km2',u:' km²',txt:'dal più <b>grande</b> al più piccolo',ico:'💧'},
   {t:['vetta','vulcano'],v:'m',u:' m',txt:'dal più <b>alto</b> al più basso',ico:'⛰️'}];
@@ -1373,7 +1449,7 @@ function buildEN(cfg){const n=cfg.n||10,d=cfg.diff,no=DIFF[d].opts,md=cfg.mode;
    for(let i=0;i<extra;i++)ls.push(abc[RND()*26|0]);q.tiles=shuffle(ls)}
   return q})}
 
-function quizEN(cfg){
+function quizEN(cfg){MASC='en';
  const L=gameLayout();L.mapbox.classList.add('en');const stage=document.createElement('div');stage.className='enstage';L.mapbox.prepend(stage);
  CUR={destroy(){try{speechSynthesis.cancel()}catch(e){}}};
  L.quit.onclick=()=>cfg.challenge&&window.SFIDE?go(SFIDE.home):go(setupEN,cfg.mode);
@@ -1405,7 +1481,7 @@ function quizEN(cfg){
  function done(ok){locked=true;G.i++;G.ms+=Math.round(performance.now()-t0);if(ok&&!errs)G.correct++;progress(G,L);L.timer.innerHTML='';
   const b=document.createElement('button');b.className='btn green avanti';b.textContent=G.i>=G.total?'Vedi il risultato 🏆':'Avanti ▶';b.onclick=()=>{SFX.tap();next()};L.panel.appendChild(b)}
  function answer(b){if(locked)return;const id=b.dataset.id;
-  if(id===q.ans){b.classList.add('good');award(G,L,0,timed?timeBonus(t0,secs):0);L.panel.querySelectorAll('.opt').forEach(x=>{if(x!==b)x.classList.add('dim')});reveal();done(true)}
+  if(id===q.ans){b.classList.add('good');stampEN(q.w,q.k[0]==='a'?'a':'p');award(G,L,0,timed?timeBonus(t0,secs):0);L.panel.querySelectorAll('.opt').forEach(x=>{if(x!==b)x.classList.add('dim')});reveal();done(true)}
   else{b.classList.add('bad');SFX.ko();miss(G,L,`${q.w.e} = ${q.w.i}`);L.say(pick(MSG_SHOW),'sad');
    L.panel.querySelectorAll('.opt').forEach(x=>{if(x.dataset.id===q.ans)x.classList.add('good');else if(x!==b)x.classList.add('dim')});reveal();done(false)}}
  /* spelling: le lettere si toccano in ordine; una lettera ripetuta va bene da qualunque tessera */
@@ -1418,7 +1494,7 @@ function quizEN(cfg){
   if(t.dataset.c===need){SFX.tap();t.classList.add('used');L.panel.querySelectorAll('.tile.hint').forEach(x=>x.classList.remove('hint'));
    const sl=L.panel.querySelector(`.slot[data-i="${pos}"]`);sl.textContent=chars[pos];sl.classList.add('on');
    do pos++;while(pos<chars.length&&!/[a-z]/i.test(chars[pos]));
-   if(pos>=chars.length){award(G,L,Math.min(errs,2),timed?timeBonus(t0,secs*1):0);reveal();done(true)}
+   if(pos>=chars.length){stampEN(w,'s');award(G,L,Math.min(errs,2),timed?timeBonus(t0,secs*1):0);reveal();done(true)}
    return}
   errs++;SFX.ko();t.classList.remove('bad');void t.offsetWidth;t.classList.add('bad');
   const maxE={facile:5,medio:4,difficile:3}[cfg.diff];
@@ -1436,12 +1512,13 @@ function quizEN(cfg){
 const STMODES=[{id:'impara',ico:'📖',t:'Le schede',d:'Leggi e impara',bg:'linear-gradient(150deg,#4fc7e8,#1f97c4)'},
  {id:'quiz',ico:'❓',t:'Chi, cosa, quando',d:'Indovina dalla scheda',bg:'linear-gradient(150deg,#ffb84d,#f08a24)'},
  {id:'tempo',ico:'⏳',t:'Linea del tempo',d:'Prima o dopo?',bg:'linear-gradient(150deg,#b07bff,#7a4fe0)'},
- {id:'mappa',ico:'🗺️',t:'Sulla mappa',d:'Arriva presto',bg:'linear-gradient(150deg,#6fd67a,#2fa14a)',off:1}];
+ {id:'mappa',ico:'🗺️',t:'Sulla mappa',d:'Civiltà, città e battaglie',bg:'linear-gradient(150deg,#6fd67a,#2fa14a)'}];
 const DESC_ST={quiz:{facile:'le cose più importanti, 3 risposte',medio:'più schede, anche le date',difficile:'tutte le schede, 6 risposte, a tempo'},
+ mappa:{facile:'i luoghi più famosi, 3 tentativi',medio:'molti di più, 2 tentativi',difficile:'tutti, 1 tentativo, a tempo'},
  tempo:{facile:'prima o dopo, 3 da ordinare',medio:'anche a.C. e d.C., 4 da ordinare',difficile:'anche i secoli, 5 da ordinare, a tempo'}};
 function stHome(){
  return `<h2 class="gtitle" style="margin:6px 0 -6px;text-align:center">🏛️ Viaggio nella storia <small style="font-size:.7em;opacity:.8">· ⭐ ${starST()}</small></h2>
- <div class="worlds conts en">${STMODES.map(m=>`<button class="world ct${m.off?' off':''}" data-st="${m.id}" style="background:${m.bg}"><span class="wico">${m.ico}</span><b>${m.t}</b><small>${m.off||m.id==='impara'?m.d:m.d+' '+starsTxt(bestFor('st',m.id))}</small></button>`).join('')}</div>`}
+ <div class="worlds conts en">${STMODES.map(m=>`<button class="world ct${m.off?' off':''}" data-st="${m.id}" style="background:${m.bg}"><span class="wico">${m.ico}</span><b>${m.t}</b><small>${m.off||m.id==='impara'?m.d:m.d+' '+starsTxt(bestFor(m.id==='mappa'?'stm':'st',m.id))}</small></button>`).join('')}</div>`}
 
 let ST=null;
 function loadStoria(){const parse=()=>{if(ST)return;const all=[];const P={};window.STORIA.p.forEach(p=>P[p.id]=p);
@@ -1461,15 +1538,15 @@ function setupST(mode){
  const M=STMODES.find(m=>m.id===mode);let sel=mode==='impara'?null:(SAVE.stPer&&(SAVE.stPer==='Tutto'||ST.P[SAVE.stPer])?SAVE.stPer:'Tutto');
  const top=`<div class="topnav"><button class="iconbtn" id="back">←</button><h2>${M.ico} ${M.t}</h2></div>`;
  const list=(mode==='impara'?[]:[{id:'Tutto',n:"Tutta l'antichità",ico:'🌈'}]).concat(ST.p);
- const chips=`<div class="chips th">${list.map(p=>`<button class="chip ${p.id==='Tutto'?'big':''} ${p.id===sel?'on':''}" data-a="${p.id}">${p.ico} ${esc(p.n)}${mode==='impara'?'':bestArea('st',mode,p.id)}</button>`).join('')}</div>
+ const chips=`<div class="chips th">${list.map(p=>`<button class="chip ${p.id==='Tutto'?'big':''} ${p.id===sel?'on':''}" data-a="${p.id}">${p.ico} ${esc(p.n)}${mode==='impara'?'':bestArea(mode==='mappa'?'stm':'st',mode,p.id)}</button>`).join('')}</div>
   <p class="sf-note" style="text-align:center">🏰 Medioevo, età moderna e Novecento arrivano presto!</p>`;
  if(mode==='impara')app.innerHTML=`<div class="screen">${clouds()}<div class="wrap" style="z-index:1">${top}<div class="card"><h3>Che periodo vuoi studiare?</h3>${chips}</div></div></div>`;
  else app.innerHTML=`<div class="screen">${clouds()}<div class="wrap" style="z-index:1">${top}
   <div class="pzgrid"><div class="card"><h3>Che periodo vuoi giocare?</h3>${chips}</div>
   <div class="card" style="text-align:center"><h3>Scegli il livello</h3><div id="dd"></div></div></div></div></div>`;
  app.querySelector('#back').onclick=()=>go(home);
- const draw=()=>{const dd=app.querySelector('#dd');if(!dd)return;dd.innerHTML=diffButtons('st',mode,sel,DESC_ST[mode]);
-  dd.querySelectorAll('.diff').forEach(b=>b.onclick=()=>{SFX.tap();go(quizST,{w:'st',mode,diff:b.dataset.d,area:sel})})};
+ const draw=()=>{const dd=app.querySelector('#dd');if(!dd)return;dd.innerHTML=diffButtons(mode==='mappa'?'stm':'st',mode,sel,DESC_ST[mode]);
+  dd.querySelectorAll('.diff').forEach(b=>b.onclick=()=>{SFX.tap();mode==='mappa'?go(quiz,{w:'stm',mode,diff:b.dataset.d,area:sel}):go(quizST,{w:'st',mode,diff:b.dataset.d,area:sel})})};
  draw();
  app.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{SFX.tap();if(mode==='impara')return go(imparaST,c.dataset.a);
   sel=c.dataset.a;SAVE.stPer=sel;save();app.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));draw()});
@@ -1529,7 +1606,7 @@ function buildST(cfg){const n=cfg.n||10,d=cfg.diff,no=DIFF[d].opts;
    qs.push({k,c,ans:secTxt(s),opts:pickDistinct(secTxt(s),[cand.map(secTxt)],Math.min(no,4),x=>x)})}}
  return shuffle(qs)}
 
-function quizST(cfg){
+function quizST(cfg){MASC='st';
  const L=gameLayout();L.mapbox.classList.add('en','st');const stage=document.createElement('div');stage.className='enstage';L.mapbox.prepend(stage);
  L.quit.onclick=()=>cfg.challenge&&window.SFIDE?go(SFIDE.home):go(setupST,cfg.mode);
  let qs;if(cfg.seed!=null)RND=seeded(cfg.seed);try{qs=buildST(cfg)}finally{RND=Math.random}
@@ -1576,7 +1653,7 @@ function quizST(cfg){
   const b=document.createElement('button');b.className='btn green avanti';b.textContent=G.i>=G.total?'Vedi il risultato 🏆':'Avanti ▶';b.onclick=()=>{SFX.tap();next()};L.panel.appendChild(b)}
  const missName=()=>Q.c?Q.c.n:Q.k==='prima'?Q.items.slice().sort((a,b)=>a.d-b.d).map(c=>c.n).join(' › '):'';
  function answer(b){if(locked)return;const id=b.dataset.id;
-  if(id===Q.right){b.classList.add('good');award(G,L,0,timed?timeBonus(t0,secs):0);L.panel.querySelectorAll('.opt').forEach(x=>{if(x!==b)x.classList.add('dim')});reveal();done(true)}
+  if(id===Q.right){b.classList.add('good');if(Q.c)stampST(Q.c.id,cfg.mode==='quiz'?'q':'t');else if(Q.items)Q.items.forEach(c=>stampST(c.id,'t'));award(G,L,0,timed?timeBonus(t0,secs):0);L.panel.querySelectorAll('.opt').forEach(x=>{if(x!==b)x.classList.add('dim')});reveal();done(true)}
   else{b.classList.add('bad');SFX.ko();miss(G,L,missName());L.say(pick(MSG_SHOW),'sad');
    L.panel.querySelectorAll('.opt').forEach(x=>{if(x.dataset.id===Q.right)x.classList.add('good');else if(x!==b)x.classList.add('dim')});reveal();done(false)}}
  function drawOrd(){L.panel.innerHTML=`<div class="ord">${Q.items.map(c=>{const i=picked.indexOf(c.id);return `<button class="opt ordb ${i>=0?'on':''}" data-id="${c.id}"><span class="num">${i>=0?i+1:''}</span>${c.ico} ${esc(c.n)}</button>`}).join('')}</div>`;
@@ -1585,11 +1662,71 @@ function quizST(cfg){
  /* due schede con la stessa data possono stare in qualunque ordine tra loro */
  function checkOrd(){locked=true;const right=Q.items.slice().sort((a,b)=>a.d-b.d);const ok=picked.every((id,i)=>ST.by[id].d===right[i].d);
   G.i++;G.ms+=Math.round(performance.now()-t0);L.timer.innerHTML='';
-  if(ok){G.correct++;award(G,L,0,timed?timeBonus(t0,secs):0)}else{SFX.ko();miss(G,L,right.map(c=>c.n).join(' › '));L.say(pick(MSG_SHOW),'sad')}
+  if(ok){G.correct++;Q.items.forEach(c=>stampST(c.id,'t'));award(G,L,0,timed?timeBonus(t0,secs):0)}else{SFX.ko();miss(G,L,right.map(c=>c.n).join(' › '));L.say(pick(MSG_SHOW),'sad')}
   progress(G,L);
   L.panel.innerHTML=`<div class="ord">${right.map((c,i)=>`<div class="opt ordb ${ST.by[picked[i]].d===c.d?'good':'bad'}"><span class="num">${i+1}</span>${c.ico} ${esc(c.n)}<small>${esc(c.lab)}</small></div>`).join('')}</div>`;
   reveal();const b=document.createElement('button');b.className='btn green avanti';b.textContent=G.i>=G.total?'Vedi il risultato 🏆':'Avanti ▶';b.onclick=()=>{SFX.tap();next()};L.panel.appendChild(b)}
  later(next,250);
+}
+
+/* ---- storia sulla mappa: usa la mappa del mondo e il motore dei quiz della geografia ---- */
+let STFIS=null;
+function loadSTM(){return Promise.all([loadMondo(),window.STMAP?0:new Promise((res,rej)=>{const s=document.createElement('script');s.src='storia_mappa.js';s.onload=()=>window.STMAP?res():rej();s.onerror=rej;document.head.appendChild(s)})]).then(()=>{
+ if(STFIS)return;const ord={impero:0,area:1,linea:2,citta:3};
+ const f=window.STMAP.f.map(x=>{const c=x.card&&ST.by[x.card];return Object.assign({},x,{desc:c?[c.lab,c.desc].filter(Boolean).join(' · '):x.desc})}).sort((a,b)=>ord[a.t]-ord[b.t]);
+ STFIS={f,world:true,ct:'ST',home:null}})}
+const STMQ={civ:'Chi viveva qui? Che regione è?',imp:'Quale impero è quello colorato?',batt:'Quale battaglia si combatté qui?',linea:"Che cos'è questa linea?",luogo:'Che luogo è quello indicato?'};
+function buildSTM(cfg){const lv=ENLV[cfg.diff],no=DIFF[cfg.diff].opts,n=cfg.n||10;
+ const all=STFIS.f.filter(f=>!ST.P[cfg.area]||f.per===cfg.area);
+ let pool=all.filter(f=>f.lv<=lv);if(pool.length<8)pool=pool.concat(all.filter(f=>!pool.includes(f)).sort((a,b)=>a.lv-b.lv).slice(0,8-pool.length));
+ const list=all.filter(f=>pool.includes(f));
+ let b=[1e9,1e9,-1e9,-1e9];list.forEach(f=>{b=[Math.min(b[0],f.b[0]),Math.min(b[1],f.b[1]),Math.max(b[2],f.b[2]),Math.max(b[3],f.b[3])]});
+ const px=(b[2]-b[0])*.08+6,py=(b[3]-b[1])*.08+6;STFIS.home=[b[0]-px,b[1]-py,b[2]+px,b[3]+py];
+ let tg=[];while(tg.length<n)tg=tg.concat(shuffle(pool));tg=tg.slice(0,n);
+ const qs=tg.map(f=>{const same=list.filter(x=>x.g===f.g&&x!==f);
+  if(RND()<.55||same.length<1)return{type:'tap',text:esc(f.q),ans:f.id};
+  const opts=pickDistinct(f,[same.filter(x=>x.lv<=lv),same],Math.min(no,same.length+1),x=>x.n);
+  return{type:'opts',text:STMQ[f.g],hl:f.id,ans:f.id,opts:opts.map(x=>({id:x.id,html:esc(x.n)}))}});
+ return{qs,list}}
+
+/* ---- timbri di inglese e storia (come il passaporto della geografia) ---- */
+const enKey=w=>w.e+'|'+w.th;
+function stampEN(w,k){const o=SAVE.enw=SAVE.enw||{},key=enKey(w);(o[key]=o[key]||{})[k]=1}
+function stampST(id,k){const o=SAVE.stc=SAVE.stc||{};(o[id]=o[id]||{})[k]=1}
+const cnt=o=>{let n=0;for(const k in o||{})n+=Object.keys(o[k]).length;return n};
+function passBtn(){if(SAVE.mat==='en')return `<button class="btn white" id="pass">📒 Il mio dizionario · ${cnt(SAVE.enw)} timbri</button>`;
+ if(SAVE.mat==='st')return `<button class="btn white" id="pass">📜 Il mio album · ${cnt(SAVE.stc)} timbri</button>`;
+ return `<button class="btn white" id="pass">🛂 Il mio passaporto · ${stampCount()} timbri</button>`}
+function loadSTMAP(){return window.STMAP?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='storia_mappa.js';s.onload=()=>window.STMAP?res():rej();s.onerror=rej;document.head.appendChild(s)})}
+
+function dizionario(){const ok=voiceOK(),W=SAVE.enw||{};const st=w=>W[enKey(w)]||{},full=w=>{const s=st(w);return s.p&&s.a&&s.s};
+ const card=w=>{const s=st(w);return `<button class="stamp ${full(w)?'full':''}" data-id="${w.id}"><span class="dp">${picOf(w,false)||'💬'}</span><b>${esc(w.e)}</b><small>${esc(w.i)}</small>
+  <span class="s3"><i class="${s.p?'on':''}">🖼️</i><i class="${s.a?'on':''}">👂</i><i class="${s.s?'on':''}">✏️</i></span></button>`};
+ app.innerHTML=`<div class="screen scroll">${clouds()}<div class="wrap" style="z-index:1">
+  <div class="topnav"><button class="iconbtn" id="back">←</button><h2>📒 Il mio dizionario</h2></div>
+  <div class="card" style="text-align:center;font-weight:800">Hai <b style="font-size:24px">${cnt(W)}</b> timbri su ${EN.all.length*3}!<br><small style="color:var(--soft)">🖼️ = sai cosa vuol dire (Parole) · 👂 = la riconosci ascoltando (Ascolto) · ✏️ = la sai scrivere (Spelling)${ok?'<br>Tocca una parola per sentirla':''}</small></div>
+  ${EN.th.map(t=>`<h2 style="margin:18px 0 10px">${t.ico} ${esc(t.n)} <small style="font-size:.6em;opacity:.8">· ${t.w.filter(full).length} di ${t.w.length} complete</small></h2><div class="pass">${t.w.map(card).join('')}</div>`).join('')}
+ </div></div>`;
+ app.querySelector('#back').onclick=()=>go(home);
+ app.querySelectorAll('.stamp').forEach(b=>b.onclick=()=>{const w=EN.by[b.dataset.id];speak(w.e);b.classList.add('tap');setTimeout(()=>b.classList.remove('tap'),250)});
+}
+
+function album(){const C=SAVE.stc||{},onMap=new Set((window.STMAP?STMAP.f:[]).map(f=>f.card).filter(Boolean));
+ const ks=c=>onMap.has(c.id)?['q','t','m']:c.d!=null?['q','t']:['q'],st=c=>C[c.id]||{},full=c=>ks(c).every(k=>st(c)[k]);
+ const tot=ST.all.reduce((n,c)=>n+ks(c).length,0),ICO={q:'❓',t:'⏳',m:'🗺️'};
+ const card=c=>{const s=st(c);return `<button class="stamp ${full(c)?'full':''}" data-id="${c.id}"><span class="dp">${c.ico}</span><b>${esc(c.n)}</b><small>${esc(c.lab||'')}</small>
+  <span class="s3">${ks(c).map(k=>`<i class="${s[k]?'on':''}">${ICO[k]}</i>`).join('')}</span></button>`};
+ const sorted=p=>{const cs=ST.all.filter(c=>c.per===p);return cs.filter(c=>c.d!=null).sort((a,b)=>a.d-b.d).concat(cs.filter(c=>c.d==null))};
+ app.innerHTML=`<div class="screen scroll">${clouds()}<div class="wrap" style="z-index:1">
+  <div class="topnav"><button class="iconbtn" id="back">←</button><h2>📜 Il mio album</h2></div>
+  <div class="card" style="text-align:center;font-weight:800">Hai <b style="font-size:24px">${cnt(C)}</b> timbri su ${tot}!<br><small style="color:var(--soft)">❓ = la riconosci (Chi, cosa, quando) · ⏳ = sai quando è successo (Linea del tempo) · 🗺️ = sai dov'è (Sulla mappa)<br>Tocca una scheda per rileggerla</small></div>
+  ${ST.p.map(p=>{const cs=sorted(p.id);return `<h2 style="margin:18px 0 10px">${p.ico} ${esc(p.n)} <small style="font-size:.6em;opacity:.8">· ${cs.filter(full).length} di ${cs.length} complete</small></h2><div class="pass">${cs.map(card).join('')}</div>`}).join('')}
+ </div></div>`;
+ app.querySelector('#back').onclick=()=>go(home);
+ app.querySelectorAll('.stamp').forEach(b=>b.onclick=()=>{SFX.tap();const c=ST.by[b.dataset.id];const md=document.createElement('div');md.className='modal';
+  md.innerHTML=`<div class="box"><div class="bigico">${c.ico}</div><h2>${esc(c.n)}</h2><p>${[c.lab,c.civ!==c.n&&c.civ,ST.P[c.per].n].filter(Boolean).map(esc).join(' · ')}</p><p class="dsc">${esc(c.desc)}</p>
+   <div class="row" style="margin-top:12px"><button class="btn green">Chiudi</button></div></div>`;
+  document.body.appendChild(md);md.onclick=e=>{if(e.target===md||e.target.closest('.btn'))md.remove()}});
 }
 
 function passport(){
