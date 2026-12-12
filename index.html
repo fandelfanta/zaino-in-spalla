@@ -420,6 +420,7 @@ grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto auto;grid-t
 .stamp.dim{opacity:.55}
 .modal .box .bigico{font-size:64px;line-height:1.1}
 .modal .box .dsc{font-weight:700;font-size:17px;line-height:1.35;color:var(--ink);margin:8px 0 0}
+.rankbox small.tot{display:block;margin-top:3px;color:var(--ink);font-size:13px}.rankbox small.tot b{font-size:13px}
 </style>
 </head>
 <body>
@@ -461,15 +462,24 @@ if(!PL.list||!PL.list.length){const pid=newPid();PL={cur:pid,list:[{pid}]};
  savePL()}
 if(!PL.list.some(p=>p.pid===PL.cur))PL.cur=PL.list[0].pid;
 let SAVE;
-function loadSave(){SAVE={name:'',avatar:'',pts:0,best:{},stamps:{},mute:false};try{Object.assign(SAVE,JSON.parse(localStorage.getItem('zaino_save_'+PL.cur)||'{}'))}catch(e){}}
+function loadSave(){SAVE={name:'',avatar:'',pts:0,best:{},stamps:{},mute:false};try{Object.assign(SAVE,JSON.parse(localStorage.getItem('zaino_save_'+PL.cur)||'{}'))}catch(e){}
+ if(!SAVE.ptsM)SAVE.ptsM={geo:SAVE.pts||0,st:0,en:0};}
 loadSave();
 function save(){try{localStorage.setItem('zaino_save_'+PL.cur,JSON.stringify(SAVE))}catch(e){}
  const me=PL.list.find(p=>p.pid===PL.cur);if(me){me.nick=SAVE.name;me.avatar=SAVE.avatar;me.pts=SAVE.pts;savePL()}}
 function switchPlayer(pid){PL.cur=pid;savePL();loadSave();if(window.SFIDE)SFIDE.reload()}
 const gx=(f,m)=>SAVE.g==='m'?m:f;
-const RANKS=[[0,'🌱',['Esploratrice in erba','Esploratore in erba']],[150,'🎒',['Giovane viaggiatrice','Giovane viaggiatore']],[500,'🧭',['Navigatrice','Navigatore']],[1200,'🗺️',['Cartografa','Cartografo']],[2500,'🏆',['Grande esploratrice','Grande esploratore']],[5000,'👑',['Regina dello zaino','Re dello zaino']]];
-function rank(p){let i=0;while(i+1<RANKS.length&&p>=RANKS[i+1][0])i++;const r=RANKS[i],n=RANKS[i+1];
+const RANKS=[[0,'🌱',['Esploratrice in erba','Esploratore in erba']],[150,'🎒',['Giovane viaggiatrice','Giovane viaggiatore']],[500,'🧭',['Navigatrice','Navigatore']],[1200,'🗺️',['Cartografa','Cartografo']],[2500,'🏆',['Grande esploratrice','Grande esploratore']],[5000,'👑',['Regina della geografia','Re della geografia']]];
+const RANKS_ST=[[0,'🦴',['Cercatrice di fossili','Cercatore di fossili']],[150,'🏺',['Piccola archeologa','Piccolo archeologo']],[500,'📜',['Scriba','Scriba']],[1200,'🏛️',['Storica','Storico']],[2500,'🦉',['Saggia di Atene','Saggio di Atene']],[5000,'👑',['Regina della storia','Re della storia']]];
+const RANKS_EN=[[0,'🐣',['Little learner','Little learner']],[150,'🔤',['Word hunter','Word hunter']],[500,'🎧',['Good listener','Good listener']],[1200,'🗣️',['Chatterbox','Chatterbox']],[2500,'💂',['London explorer','London explorer']],[5000,'👑',['Queen of English','King of English']]];
+const RANKS_T=[[0,'🌱',['In partenza','In partenza']],[300,'🎒',['Zaino in spalla','Zaino in spalla']],[1000,'🧭',['Viaggiatrice','Viaggiatore']],[2500,'🗺️',['Grande viaggiatrice','Grande viaggiatore']],[5000,'🏆',['Campionessa dello zaino','Campione dello zaino']],[10000,'👑',['Regina dello zaino','Re dello zaino']]];
+const RK={geo:RANKS,st:RANKS_ST,en:RANKS_EN},MATN={geo:'geografia',st:'storia',en:'inglese'};
+/* punti: SAVE.pts è il totale, SAVE.ptsM quelli di ogni materia */
+const matOf=cfg=>cfg.w==='en'?'en':cfg.w==='st'||cfg.w==='stm'?'st':'geo';
+function addPts(G){const m=matOf(G.cfg);SAVE.ptsM[m]=(SAVE.ptsM[m]||0)+G.score;SAVE.pts+=G.score}
+function rank(p,T){T=T||RANKS;let i=0;while(i+1<T.length&&p>=T[i+1][0])i++;const r=T[i],n=T[i+1];
  return{ico:r[1],t:gx(...r[2]),next:n?n[0]:null,pct:n?Math.round((p-r[0])/(n[0]-r[0])*100):100}}
+const rankM=m=>rank(SAVE.ptsM[m]||0,RK[m]),rankT=()=>rank(SAVE.pts,RANKS_T);
 function stampCount(){let n=0;for(const k in SAVE.stamps)n+=Object.keys(SAVE.stamps[k]).length;return n}
 function addStamp(id,cat){(SAVE.stamps[id]=SAVE.stamps[id]||{})[cat]=1}
 const starsTxt=n=>'⭐'.repeat(n)+'☆'.repeat(3-n);
@@ -731,11 +741,12 @@ new MutationObserver(fitLater).observe(app,{childList:true,subtree:true});addEve
 function clouds(){return '<div class="clouds"><i></i><i></i><i></i></div>'}
 
 function home(){
- MASC=SAVE.mat==='en'?'en':SAVE.mat==='st'?'st':'geo';const r=rank(SAVE.pts);
+ MASC=SAVE.mat==='en'?'en':SAVE.mat==='st'?'st':'geo';const r=rankM(MASC),T=rankT(),pm=SAVE.ptsM[MASC]||0;
  app.innerHTML=`<div class="screen home">${clouds()}<div class="wrap">
   <div class="hero">${mascot('happy',120)}<div><h1>Zaino in Spalla <span id="zbag">🎒</span></h1><button class="hello" id="hello" style="border:0">${SAVE.avatar?esc(SAVE.avatar)+' ':''}Ciao, ${esc(SAVE.name||gx('esploratrice','esploratore'))}! · 👥 cambia</button></div></div>
   <div class="rankbox"><div class="ico">${r.ico}</div><div style="flex:1"><b>${r.t}</b><div class="bar"><i style="width:0"></i></div>
-   <small>${SAVE.pts} punti${r.next?' · prossimo livello a '+r.next:' · livello massimo!'}</small></div></div>
+   <small>${pm} punti di ${MATN[MASC]}${r.next?' · prossimo livello a '+r.next:' · livello massimo!'}</small>
+   <small class="tot">🎒 In tutto: ${T.ico} <b>${T.t}</b> · ${SAVE.pts} punti</small></div></div>
   ${matTabs()}
   ${SAVE.mat==='en'?enHome():SAVE.mat==='st'?stHome():`<div class="worlds">
    <button class="world it" data-w="it"><span class="wico"><img src="${flagURL('IT')}" alt=""></span><b>Italia</b><small>Province e regioni</small></button>
@@ -1120,7 +1131,7 @@ function finish(G){
  const key=`${cfg.w}|${cfg.mode}|${cfg.area||'-'}|${cfg.diff}`;const prev=SAVE.best[key]||0;const rec=stars>prev;
  const st0=starTot();if(rec)SAVE.best[key]=stars;const st1=starTot();
  const nuovi=Object.keys(UNLOCK).filter(k=>UNLOCK[k]>st0&&UNLOCK[k]<=st1).map(k=>CN[k]?CN[k].ico+' '+CN[k].short:'🌐 Mondo intero');
- const before=rank(SAVE.pts);SAVE.pts+=G.score;save();const after=rank(SAVE.pts);if(window.SFIDE)SFIDE.xp(G);
+ const mt=matOf(cfg),before=rankM(mt),bT=rankT();addPts(G);save();const after=rankM(mt),aT=rankT();if(window.SFIDE)SFIDE.xp(G);
  const missed=uniq(G.missed);
  const title=stars===3?gx('Fantastica! 🏆','Fantastico! 🏆'):stars===2?gx('Bravissima! 🎉','Bravissimo! 🎉'):stars===1?'Ben fatto! 👍':'Si impara giocando! 💪';
  if(CUR&&CUR.destroy)CUR.destroy();CUR=null;dragLayer.innerHTML='';
@@ -1131,7 +1142,8 @@ function finish(G){
   ${G.bestStreak>=3?`<div class="pill">🔥 Serie migliore: ${G.bestStreak} di fila</div>`:''}
   ${rec&&stars?'<div class="record">🏅 Nuovo record!</div>':''}
   ${nuovi.map(n=>`<div class="record">🔓 Hai sbloccato: ${n}!</div>`).join('')}
-  ${after.t!==before.t?`<div class="record">${after.ico} ${gx('Sei diventata','Sei diventato')}: ${after.t}!</div>`:''}
+  ${after.t!==before.t?`<div class="record">${after.ico} In ${MATN[mt]} ${gx('sei diventata','sei diventato')}: ${after.t}!</div>`:''}
+  ${aT.t!==bT.t?`<div class="record">🎒 In tutto ${gx('sei diventata','sei diventato')}: ${aT.ico} ${aT.t}!</div>`:''}
   ${missed.length?`<div class="review"><h3>📚 Da ripassare</h3><div class="chips" style="justify-content:center">${missed.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div></div>`:''}
   <div class="row"><button class="btn green" id="again">🔁 Gioca ancora</button><button class="btn white" id="menu">🏠 Menu</button></div>
  </div></div>`;

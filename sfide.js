@@ -146,7 +146,7 @@ async function hub(){
  const th=themeOf(st.week),left=st.max-st.used;
  const ends=new Date(st.ends);const days=Math.max(0,Math.ceil((ends-Date.now())/864e5));
  b.innerHTML=`
-  <div class="card sf-me"><div class="sf-av">${esc(ME.avatar)}</div><div style="flex:1"><b>${esc(ME.nick)}</b><br><small style="color:var(--soft);font-weight:700">${rank(SAVE.pts).ico} ${rank(SAVE.pts).t}</small></div><button class="iconbtn" id="edit">✏️</button></div>
+  <div class="card sf-me"><div class="sf-av">${esc(ME.avatar)}</div><div style="flex:1"><b>${esc(ME.nick)}</b><br><small style="color:var(--soft);font-weight:700">${rankT().ico} ${rankT().t}</small></div><button class="iconbtn" id="edit">✏️</button></div>
   <div class="card sf-week"><h3>${th.ico} Sfida della settimana: ${esc(th.t)}</h3>
    <p>${NQ} domande uguali per tutti. Hai 3 tentativi e conta il migliore. A parità di risposte giuste vince chi è più veloce. Si chiude ${days<=1?'stanotte a mezzanotte':`tra ${days} giorni`}.</p>
    ${st.best?`<span class="sf-best">⭐ Il tuo migliore: ${st.best.correct}/${st.best.total} in ${mmss(st.best.ms)}</span>`:''}
@@ -257,7 +257,7 @@ async function board(id,tab){
 /* ---------- fine di una sfida ---------- */
 async function finish(G){
  const ch=G.cfg.challenge;if(CUR&&CUR.destroy)CUR.destroy();CUR=null;dragLayer.innerHTML='';
- SAVE.pts+=G.score;save();
+ addPts(G);save();
  const good=G.correct,tot=G.total;
  const b=screen('🏁 Sfida finita!',()=>go(hub),`<div class="card" style="text-align:center"><div style="font-size:60px">⏳</div><h3>Invio il risultato…</h3></div>`);
  let st=null,err=null;
