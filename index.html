@@ -394,6 +394,19 @@ grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto auto;grid-t
  .home .wrap{grid-template-areas:"hero title" "rank conts" "mats conts" "worlds conts" "sfide conts" "row conts"!important}
  .home .mats{grid-area:mats}
 }
+
+/* ---- storia ---- */
+.mapbox.st{background:linear-gradient(160deg,#fff6e0,#f3e2c0)}
+.mapbox.st~.panel{overflow-y:auto}.mapbox.st~.panel .ord{gap:6px}.mapbox.st~.panel .ordb{min-height:46px;padding:7px 10px;font-size:17px}.mapbox.st~.panel .ordb small{font-size:13px;white-space:nowrap}
+.riddle{font-size:clamp(20px,3.2vw,30px);font-weight:800;line-height:1.35;max-width:640px;background:#fff;border-radius:22px;padding:18px 22px;box-shadow:0 6px 0 rgba(122,90,58,.18)}
+.riddle.sm{font-size:clamp(15px,2.2vw,19px);padding:10px 14px;font-weight:700}
+.tline{width:100%;max-width:900px;height:auto;max-height:100%}
+.tl-s{font-size:26px;font-weight:800;fill:#7a5a3a}.tl-i{font-size:40px}.tl-n{font-size:25px;font-weight:900;fill:#22304f}.tl-d{font-size:21px;font-weight:800;fill:#7a5a3a}
+.stcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.stcard{background:#fff;border-radius:18px;padding:12px;box-shadow:0 4px 0 #d3dfec;display:flex;gap:12px;align-items:flex-start;text-align:left}
+.stcard .ic{font-size:38px;line-height:1;flex:0 0 46px;text-align:center}
+.stcard b{display:block;font-size:19px;font-weight:900}.stcard em{display:block;font-style:normal;font-weight:800;color:#b5835a;font-size:14px;margin:2px 0 4px}
+.stcard small{display:block;color:var(--ink);font-weight:600;font-size:15px;line-height:1.3}
 </style>
 </head>
 <body>
@@ -653,7 +666,7 @@ function home(){
   <div class="rankbox"><div class="ico">${r.ico}</div><div style="flex:1"><b>${r.t}</b><div class="bar"><i style="width:0"></i></div>
    <small>${SAVE.pts} punti${r.next?' · prossimo livello a '+r.next:' · livello massimo!'}</small></div></div>
   ${matTabs()}
-  ${SAVE.mat==='en'?enHome():`<div class="worlds">
+  ${SAVE.mat==='en'?enHome():SAVE.mat==='st'?stHome():`<div class="worlds">
    <button class="world it" data-w="it"><span class="wico"><img src="${flagURL('IT')}" alt=""></span><b>Italia</b><small>Province e regioni</small></button>
    <button class="world eu" data-w="eu"><span class="wico">🌍</span><b>Europa</b><small>Nazioni, capitali e bandiere</small></button>
   </div>
@@ -669,11 +682,13 @@ function home(){
   SFX.tap();if(w!=='mo'&&!CN[w])return go(world,w);b.querySelector('small').textContent='⏳ Carico…';loadMondo().then(()=>go(world,w)).catch(()=>{b.querySelector('small').textContent='Non riesco a caricarlo, riprova'})});
  let zt=0,zl=0;app.querySelector('#zbag').onclick=()=>{const n=Date.now();zt=n-zl<800?zt+1:1;zl=n;if(zt>=7){zt=0;secretCode()}};
  app.querySelectorAll('.mat').forEach(b=>b.onclick=()=>{const m=b.dataset.mat;
-  if(m==='st'){SFX.ko();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');b.querySelector('small').textContent='arriva presto!';return}
   SFX.tap();if(SAVE.mat!==m){SAVE.mat=m;save();home()}});
  app.querySelectorAll('.world[data-en]').forEach(b=>b.onclick=()=>{const m=b.dataset.en;
   if(m==='ascolto'&&!voiceOK()){SFX.ko();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');b.querySelector('small').textContent='Manca la voce inglese';return}
   SFX.tap();b.querySelector('small').textContent='⏳ Carico…';loadInglese().then(()=>go(setupEN,m)).catch(()=>{b.querySelector('small').textContent='Non riesco a caricarlo, riprova'})});
+ app.querySelectorAll('.world[data-st]').forEach(b=>b.onclick=()=>{const m=b.dataset.st;
+  if(m==='mappa'){SFX.ko();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');return}
+  SFX.tap();b.querySelector('small').textContent='⏳ Carico…';loadStoria().then(()=>go(setupST,m)).catch(()=>{b.querySelector('small').textContent='Non riesco a caricarlo, riprova'})});
  app.querySelector('#hello').onclick=()=>{SFX.tap();go(players)};
  app.querySelector('#mute').onclick=()=>{SAVE.mute=!SAVE.mute;save();home();SFX.tap()};
  app.querySelector('#pass').onclick=()=>{SFX.tap();go(passport)};
@@ -712,7 +727,8 @@ const CN={AF:{n:'Africa',short:'Africa',ico:'🦁',art:"l'Africa",sub:'54 nazion
  SA:{n:'America del Sud',short:'Sud America',ico:'🦜',art:"il Sud America",sub:'12 nazioni',bg:'linear-gradient(150deg,#6fd67a,#2fa14a)'},
  OC:{n:'Oceania',short:'Oceania',ico:'🦘',art:"l'Oceania",sub:'14 nazioni',bg:'linear-gradient(150deg,#41d1c0,#13a08f)'}};
 const UNLOCK={SA:5,NA:10,OC:15,AF:20,AS:25,mo:30};
-function starTot(){let s=0;for(const k in SAVE.best)if(!k.startsWith('en|'))s+=SAVE.best[k]||0;return s}
+function starTot(){let s=0;for(const k in SAVE.best)if(!k.startsWith('en|')&&!k.startsWith('st|'))s+=SAVE.best[k]||0;return s}
+function starST(){let s=0;for(const k in SAVE.best)if(k.startsWith('st|'))s+=SAVE.best[k]||0;return s}
 function starEN(){let s=0;for(const k in SAVE.best)if(k.startsWith('en|'))s+=SAVE.best[k]||0;return s}
 const isOpen=w=>SAVE.tutto||starTot()>=(UNLOCK[w]||0);
 function secretCode(){
@@ -1045,8 +1061,8 @@ function finish(G){
  </div></div>`;
  app.querySelectorAll('.stars span').forEach((s,i)=>{if(i<stars)later(()=>{s.classList.add('on');SFX.pick()},400+i*350)});
  later(()=>{if(stars>=2){SFX.win();confetti()}},400+stars*350);
- app.querySelector('#again').onclick=()=>go(cfg.w==='en'?quizEN:cfg.mode==='puzzle'||cfg.mode==='regioni'?puzzle:cfg.mode==='fordina'?ordina:quiz,cfg);
- app.querySelector('#menu').onclick=()=>cfg.w==='en'?go(setupEN,cfg.mode):go(world,wOf(cfg));
+ app.querySelector('#again').onclick=()=>go(cfg.w==='st'?quizST:cfg.w==='en'?quizEN:cfg.mode==='puzzle'||cfg.mode==='regioni'?puzzle:cfg.mode==='fordina'?ordina:quiz,cfg);
+ app.querySelector('#menu').onclick=()=>cfg.w==='st'?go(setupST,cfg.mode):cfg.w==='en'?go(setupEN,cfg.mode):go(world,wOf(cfg));
 }
 
 /* =========================================================
@@ -1280,7 +1296,7 @@ const ENSHORT={colori:'Colori',numeri:'Numeri',animali:'Animali',selvatici:'Anim
 const DESC_EN={parole:{facile:'parole facili, 3 risposte',medio:'più parole, anche al contrario',difficile:'tutte le parole, 6 risposte, a tempo'},
  ascolto:{facile:'parole facili con le immagini',medio:'più parole, 4 risposte',difficile:'tutte, anche scritte, a tempo'},
  spelling:{facile:'parole corte e facili',medio:'parole fino a 8 lettere',difficile:'tutte, con lettere in più, a tempo'}};
-const matTabs=()=>`<div class="mats"><button class="mat${SAVE.mat!=='en'?' on':''}" data-mat="geo">🌍 Geografia</button><button class="mat soon" data-mat="st">🏛️ Storia<small>presto</small></button><button class="mat${SAVE.mat==='en'?' on':''}" data-mat="en"><img src="${flagURL('GB')}" alt=""> Inglese</button></div>`;
+const matTabs=()=>`<div class="mats"><button class="mat${SAVE.mat!=='en'&&SAVE.mat!=='st'?' on':''}" data-mat="geo">🌍 Geografia</button><button class="mat${SAVE.mat==='st'?' on':''}" data-mat="st">🏛️ Storia</button><button class="mat${SAVE.mat==='en'?' on':''}" data-mat="en"><img src="${flagURL('GB')}" alt=""> Inglese</button></div>`;
 function enHome(){const ok=voiceOK();
  return `<h2 class="gtitle" style="margin:6px 0 -6px;text-align:center"><img src="${flagURL('GB')}" alt="" style="height:.8em;border-radius:4px;vertical-align:-1px"> Impara l'inglese <small style="font-size:.7em;opacity:.8">· ⭐ ${starEN()}</small></h2>
  <div class="worlds conts en">${ENMODES.map(m=>{const off=m.id==='ascolto'&&!ok;return `<button class="world ct${off?' off':''}" data-en="${m.id}" style="background:${m.bg}"><span class="wico">${m.ico}</span><b>${m.t}</b><small>${off?'Manca la voce inglese':m.id==='impara'?m.d:m.d+' '+starsTxt(bestFor('en',m.id))}</small></button>`}).join('')}</div>`}
@@ -1411,6 +1427,168 @@ function quizEN(cfg){
    L.panel.querySelectorAll('.tile').forEach(x=>x.disabled=true);reveal();done(false);return}
   L.say(pick(MSG_KO),'sad');
   if(errs>=2&&cfg.diff!=='difficile'){const h=[...L.panel.querySelectorAll('.tile:not(.used)')].find(x=>x.dataset.c===need);if(h)h.classList.add('hint')}}
+ later(next,250);
+}
+
+/* =========================================================
+   STORIA
+   ========================================================= */
+const STMODES=[{id:'impara',ico:'📖',t:'Le schede',d:'Leggi e impara',bg:'linear-gradient(150deg,#4fc7e8,#1f97c4)'},
+ {id:'quiz',ico:'❓',t:'Chi, cosa, quando',d:'Indovina dalla scheda',bg:'linear-gradient(150deg,#ffb84d,#f08a24)'},
+ {id:'tempo',ico:'⏳',t:'Linea del tempo',d:'Prima o dopo?',bg:'linear-gradient(150deg,#b07bff,#7a4fe0)'},
+ {id:'mappa',ico:'🗺️',t:'Sulla mappa',d:'Arriva presto',bg:'linear-gradient(150deg,#6fd67a,#2fa14a)',off:1}];
+const DESC_ST={quiz:{facile:'le cose più importanti, 3 risposte',medio:'più schede, anche le date',difficile:'tutte le schede, 6 risposte, a tempo'},
+ tempo:{facile:'prima o dopo, 3 da ordinare',medio:'anche a.C. e d.C., 4 da ordinare',difficile:'anche i secoli, 5 da ordinare, a tempo'}};
+function stHome(){
+ return `<h2 class="gtitle" style="margin:6px 0 -6px;text-align:center">🏛️ Viaggio nella storia <small style="font-size:.7em;opacity:.8">· ⭐ ${starST()}</small></h2>
+ <div class="worlds conts en">${STMODES.map(m=>`<button class="world ct${m.off?' off':''}" data-st="${m.id}" style="background:${m.bg}"><span class="wico">${m.ico}</span><b>${m.t}</b><small>${m.off||m.id==='impara'?m.d:m.d+' '+starsTxt(bestFor('st',m.id))}</small></button>`).join('')}</div>`}
+
+let ST=null;
+function loadStoria(){const parse=()=>{if(ST)return;const all=[];const P={};window.STORIA.p.forEach(p=>P[p.id]=p);
+  window.STORIA.s.split('\n').forEach(l=>{const x=l.split('|');if(x.length<10)return;
+   all.push({id:x[0],per:x[1],t:x[2],n:x[3],d:x[4]===''?null:+x[4],lab:x[5],lv:+x[6],ico:x[7],civ:x[8],desc:x[9]})});
+  const by={};all.forEach(c=>by[c.id]=c);ST={p:window.STORIA.p,P,all,by,civs:uniq(all.map(c=>c.civ).filter(Boolean))}};
+ if(window.STORIA){parse();return Promise.resolve()}
+ return new Promise((res,rej)=>{const s=document.createElement('script');s.src='storia.js';s.onload=()=>{if(window.STORIA){parse();res()}else rej()};s.onerror=rej;document.head.appendChild(s)})}
+
+const STG={persona:'chi',mito:'chi',divinità:'div',evento:'ev',luogo:'luo',monumento:'luo',invenzione:'inv',opera:'inv',scoperta:'inv',civiltà:'civ',società:'soc',usanza:'soc',periodo:'per',specie:'spe'};
+const STQ={chi:'Chi è?',div:'Quale divinità è?',ev:'Di quale evento si parla?',luo:'Di quale luogo si parla?',inv:'Di che cosa si parla?',civ:'Quale popolo è?',soc:'Di chi o di che cosa si parla?',per:'Quale periodo è?',spe:'Di quale specie umana si parla?'};
+const ROM=n=>{const v=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];let s='';for(const[a,b]of v)while(n>=a){s+=b;n-=a}return s};
+const secOf=d=>d<0?{n:Math.ceil(-d/100),ac:1}:{n:Math.ceil(d/100),ac:0};
+const secTxt=s=>`${ROM(s.n)} secolo ${s.ac?'a.C.':'d.C.'}`;
+
+function setupST(mode){
+ const M=STMODES.find(m=>m.id===mode);let sel=mode==='impara'?null:(SAVE.stPer&&(SAVE.stPer==='Tutto'||ST.P[SAVE.stPer])?SAVE.stPer:'Tutto');
+ const top=`<div class="topnav"><button class="iconbtn" id="back">←</button><h2>${M.ico} ${M.t}</h2></div>`;
+ const list=(mode==='impara'?[]:[{id:'Tutto',n:"Tutta l'antichità",ico:'🌈'}]).concat(ST.p);
+ const chips=`<div class="chips th">${list.map(p=>`<button class="chip ${p.id==='Tutto'?'big':''} ${p.id===sel?'on':''}" data-a="${p.id}">${p.ico} ${esc(p.n)}${mode==='impara'?'':bestArea('st',mode,p.id)}</button>`).join('')}</div>
+  <p class="sf-note" style="text-align:center">🏰 Medioevo, età moderna e Novecento arrivano presto!</p>`;
+ if(mode==='impara')app.innerHTML=`<div class="screen">${clouds()}<div class="wrap" style="z-index:1">${top}<div class="card"><h3>Che periodo vuoi studiare?</h3>${chips}</div></div></div>`;
+ else app.innerHTML=`<div class="screen">${clouds()}<div class="wrap" style="z-index:1">${top}
+  <div class="pzgrid"><div class="card"><h3>Che periodo vuoi giocare?</h3>${chips}</div>
+  <div class="card" style="text-align:center"><h3>Scegli il livello</h3><div id="dd"></div></div></div></div></div>`;
+ app.querySelector('#back').onclick=()=>go(home);
+ const draw=()=>{const dd=app.querySelector('#dd');if(!dd)return;dd.innerHTML=diffButtons('st',mode,sel,DESC_ST[mode]);
+  dd.querySelectorAll('.diff').forEach(b=>b.onclick=()=>{SFX.tap();go(quizST,{w:'st',mode,diff:b.dataset.d,area:sel})})};
+ draw();
+ app.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{SFX.tap();if(mode==='impara')return go(imparaST,c.dataset.a);
+  sel=c.dataset.a;SAVE.stPer=sel;save();app.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));draw()});
+}
+
+function imparaST(pid){const p=ST.P[pid];
+ const cs=ST.all.filter(c=>c.per===pid);const dated=cs.filter(c=>c.d!=null).sort((a,b)=>a.d-b.d),und=cs.filter(c=>c.d==null);
+ const card=c=>`<div class="stcard"><span class="ic">${c.ico}</span><div><b>${esc(c.n)}</b><em>${[c.lab,c.civ!==c.n&&c.civ].filter(Boolean).map(esc).join(' · ')}</em><small>${esc(c.desc)}</small></div></div>`;
+ app.innerHTML=`<div class="screen scroll">${clouds()}<div class="wrap" style="z-index:1">
+  <div class="topnav"><button class="iconbtn" id="back">←</button><h2>${p.ico} ${esc(p.n)}</h2></div>
+  <h2 class="lvh">⏳ In ordine di tempo</h2><div class="stcards">${dated.map(card).join('')}</div>
+  ${und.length?`<h2 class="lvh">📚 Popoli, luoghi, dei e usanze</h2><div class="stcards">${und.map(card).join('')}</div>`:''}
+ </div></div>`;
+ app.querySelector('#back').onclick=()=>go(setupST,'impara');
+}
+
+/* schede del gioco: periodo scelto, fino al livello scelto */
+function poolST(cfg,filter){const lv=ENLV[cfg.diff];const base=cfg.area&&ST.P[cfg.area]?ST.all.filter(c=>c.per===cfg.area):ST.all;
+ let p=base.filter(c=>c.lv<=lv&&(!filter||filter(c)));
+ if(p.length<10){const more=base.filter(c=>(!filter||filter(c))&&!p.includes(c)).sort((a,b)=>a.lv-b.lv);p=p.concat(more.slice(0,10-p.length))}
+ return p}
+/* scelta di risposte diverse tra loro: prima dalla lista preferita, poi dalle altre */
+function pickDistinct(first,lists,no,key){const out=[first],seen=new Set([key(first)]);
+ for(const l of lists)for(const x of shuffle(l)){if(out.length>=no)break;const k=key(x);if(k==null||seen.has(k))continue;seen.add(k);out.push(x)}
+ return shuffle(out)}
+function buildST(cfg){const n=cfg.n||10,d=cfg.diff,no=DIFF[d].opts;
+ const pool=poolST(cfg),qs=[];
+ if(cfg.mode==='quiz'){
+  const kinds=d==='facile'?['def','def','civ']:['def','def','civ','when'];
+  let tg=[];while(tg.length<n)tg=tg.concat(shuffle(pool));
+  for(const c of tg){if(qs.length>=n)break;let k=pick(kinds);
+   if(k==='civ'&&(!c.civ||c.t==='civiltà'))k='def';if(k==='when'&&c.d==null)k='def';
+   const q={k,c};
+   if(k==='def'){const g=STG[c.t];q.opts=pickDistinct(c,[pool.filter(x=>STG[x.t]===g&&x.per===c.per),pool.filter(x=>STG[x.t]===g),ST.all.filter(x=>STG[x.t]===g),ST.all.filter(x=>x.per===c.per)],no,x=>x.n);q.show='n'}
+   else if(k==='civ'){const near=uniq(ST.all.filter(x=>x.per===c.per&&x.civ).map(x=>x.civ));q.opts=pickDistinct(c.civ,[near,ST.civs],no,x=>x);q.show='civ'}
+   else{const ds=pool.filter(x=>x.d!=null),al=ST.all.filter(x=>x.d!=null);
+    const close=al.slice().sort((a,b)=>Math.abs(Math.log10(Math.abs(a.d-c.d)+1))-Math.abs(Math.log10(Math.abs(b.d-c.d)+1))).slice(0,14);
+    q.opts=pickDistinct(c,d==='difficile'?[close.filter(x=>x.d!==c.d),ds,al]:[ds.filter(x=>x.d!==c.d&&x.per===c.per),ds,al],no,x=>x.d===c.d&&x!==c?null:x.lab);q.show='lab'}
+   qs.push(q)}
+  return qs}
+ /* linea del tempo */
+ const dated=pool.filter(c=>c.d!=null),allD=ST.all.filter(c=>c.d!=null&&(!ST.P[cfg.area]||c.per===cfg.area));
+ const src=dated.length>=8?dated:allD;
+ const byDate=[];src.slice().sort((a,b)=>a.d-b.d).forEach(c=>{const g=byDate[byDate.length-1];if(g&&g[0].d===c.d)g.push(c);else byDate.push([c])});
+ const gap={facile:3,medio:2,difficile:1}[d],kk={facile:3,medio:4,difficile:5}[d];
+ const kinds={facile:['prima','prima','ord'],medio:['prima','ord','acdc'],difficile:['prima','ord','acdc','sec']}[d];
+ const pickSpread=(k)=>{let g=gap;while(g>1&&byDate.length<(k-1)*g+1)g--;for(let t=0;t<60;t++){const idx=shuffle([...byDate.keys()]).slice(0,k).sort((a,b)=>a-b);
+   if(idx.every((v,i)=>!i||v-idx[i-1]>=g))return idx.map(i=>pick(byDate[i]))}return shuffle([...byDate.keys()]).slice(0,k).sort((a,b)=>a-b).map(i=>pick(byDate[i]))};
+ const near=src.filter(c=>Math.abs(c.d)<=5000&&c.d!==1),aC=near.filter(c=>c.d<0),dC=near.filter(c=>c.d>1);
+ for(let i=0;i<n;i++){let k=kinds[i%kinds.length];
+  if((k==='acdc'&&near.length<4)||(k==='sec'&&!near.some(x=>Math.abs(x.d)<=3000)))k='prima';if(k==='ord'&&byDate.length<kk)k='prima';
+  if(k==='prima'){const it=pickSpread(2);qs.push({k,items:shuffle(it),ans:it[0].id})}
+  else if(k==='ord'){qs.push({k,items:shuffle(pickSpread(kk))})}
+  else if(k==='acdc'){const c=pick(dC.length&&RND()<.5?dC:aC.length?aC:dC);qs.push({k,c,ans:c.d<0?'ac':'dc'})}
+  else{const c=pick(near.filter(x=>Math.abs(x.d)<=3000)),s=secOf(c.d);const val=x=>(x.ac?-1:1)*x.n;
+   const cand=[];for(let j=-4;j<=4;j++){let v=val(s)+j;if(v===0)continue;cand.push(v<0?{n:-v,ac:1}:{n:v,ac:0})}
+   qs.push({k,c,ans:secTxt(s),opts:pickDistinct(secTxt(s),[cand.map(secTxt)],Math.min(no,4),x=>x)})}}
+ return shuffle(qs)}
+
+function quizST(cfg){
+ const L=gameLayout();L.mapbox.classList.add('en','st');const stage=document.createElement('div');stage.className='enstage';L.mapbox.prepend(stage);
+ L.quit.onclick=()=>cfg.challenge&&window.SFIDE?go(SFIDE.home):go(setupST,cfg.mode);
+ let qs;if(cfg.seed!=null)RND=seeded(cfg.seed);try{qs=buildST(cfg)}finally{RND=Math.random}
+ const G=newState(cfg,qs.length);G.correct=0;G.ms=0;
+ const timed=cfg.diff==='difficile',secs=cfg.mode==='tempo'?30:25;
+ let Q,t0,locked,picked;
+ const big=c=>`<div class="bigpic" style="font-size:min(16vh,90px)">${c.ico}</div><div class="bigword" style="font-size:clamp(26px,4.5vw,44px)">${esc(c.n)}</div>`;
+ /* linea del tempo disegnata: i punti sono in ordine, non in scala */
+ function line(cs,marks){const W=1000,H=300,pad=165,xs=cs.map((c,i)=>cs.length===1?W/2:pad+i*(W-2*pad)/(cs.length-1));
+  return `<svg class="tline" viewBox="0 0 ${W} ${H}"><defs><marker id="ar" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7a5a3a"/></marker></defs>
+   <line x1="112" y1="150" x2="${W-112}" y2="150" stroke="#7a5a3a" stroke-width="8" stroke-linecap="round" marker-end="url(#ar)"/>
+   <text x="6" y="158" class="tl-s">passato</text><text x="${W-6}" y="158" class="tl-s" text-anchor="end">oggi</text>
+   ${cs.map((c,i)=>{const up=i%2===0,m=marks?marks[i]:'';return `<circle cx="${xs[i]}" cy="150" r="16" fill="${ST.P[c.per]?ST.P[c.per].c:'#888'}" stroke="#fff" stroke-width="5"/>
+    <text x="${xs[i]}" y="${up?112:206}" text-anchor="middle" class="tl-i">${c.ico}</text>
+    <text x="${xs[i]}" y="${up?62:250}" text-anchor="middle" class="tl-n">${esc(c.n.length>22?c.n.slice(0,21)+'…':c.n)}${m}</text>
+    <text x="${xs[i]}" y="${up?84:278}" text-anchor="middle" class="tl-d">${esc(c.lab)}</text>`}).join('')}</svg>`}
+ function learnC(c){return `<div class="learn"><span class="lp">${c.ico}</span><div>${esc(c.n)}<small>${[c.lab,c.civ!==c.n&&c.civ].filter(Boolean).map(esc).join(' · ')}</small></div></div>`}
+ function next(){if(G.i>=G.total)return finish(G);Q=qs[G.i];locked=false;picked=[];progress(G,L);L.timer.innerHTML='';const k=Q.k;
+  if(k==='def'){L.ptext.innerHTML=STQ[STG[Q.c.t]];stage.innerHTML=`<div class="riddle">${esc(Q.c.desc)}</div>`}
+  else if(k==='civ'){L.ptext.innerHTML='A quale popolo appartiene?';stage.innerHTML=big(Q.c)}
+  else if(k==='when'){L.ptext.innerHTML='Quando?';stage.innerHTML=big(Q.c)}
+  else if(k==='acdc'){L.ptext.innerHTML='Prima o dopo la nascita di Cristo?';stage.innerHTML=big(Q.c)}
+  else if(k==='sec'){L.ptext.innerHTML='In quale secolo?';stage.innerHTML=big(Q.c)}
+  else if(k==='prima'){L.ptext.innerHTML='Che cosa viene <b>prima</b>?';stage.innerHTML=`<div class="bigpic" style="font-size:min(18vh,100px)">⏳</div>`}
+  else{L.ptext.innerHTML=`Metti in ordine, dal più <b>antico</b> al più recente<br><small style="font-size:.7em;opacity:.75">Tocca i nomi uno dopo l'altro (toccane uno di nuovo per cambiare)</small>`;stage.innerHTML=`<div class="bigpic" style="font-size:min(18vh,100px)">⏳</div>`}
+  if(k==='ord')drawOrd();
+  else{let opts;
+   if(k==='def')opts=Q.opts.map(c=>({id:c.id,h:esc(c.n)}));
+   else if(k==='civ')opts=Q.opts.map(x=>({id:x,h:esc(x)}));
+   else if(k==='when')opts=Q.opts.map(c=>({id:c.id,h:esc(c.lab)}));
+   else if(k==='acdc')opts=[{id:'ac',h:'⬅️ avanti Cristo (a.C.)'},{id:'dc',h:'dopo Cristo (d.C.) ➡️'}];
+   else if(k==='sec')opts=Q.opts.map(x=>({id:x,h:esc(x)}));
+   else opts=Q.items.map(c=>({id:c.id,h:`${c.ico} ${esc(c.n)}`}));
+   const ans=k==='def'||k==='when'?Q.c.id:k==='civ'?Q.c.civ:Q.ans;Q.right=ans;
+   L.panel.innerHTML=`<div class="opts${opts.length===2?' one':''}">${opts.map(o=>`<button class="opt" data-id="${esc(o.id)}">${o.h}</button>`).join('')}</div>`;
+   L.panel.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(b))}
+  t0=timed?startTimer(L,secs):performance.now()}
+ function reveal(){const k=Q.k;
+  if(k==='prima'||k==='ord'){const cs=Q.items.slice().sort((a,b)=>a.d-b.d);stage.innerHTML=line(cs)}
+  else if(k==='acdc'||k==='sec'){const z=ST.by.nascita;stage.innerHTML=line([Q.c,z].sort((a,b)=>a.d-b.d))}
+  else{const c=Q.c;stage.innerHTML=`<div class="bigpic" style="font-size:min(12vh,70px)">${c.ico}</div><div class="bigword" style="font-size:clamp(24px,4vw,40px)">${esc(c.n)}</div><div class="subword">${[c.lab,c.civ!==c.n&&c.civ].filter(Boolean).map(esc).join(' · ')}</div><div class="riddle sm">${esc(c.desc)}</div>`}
+  if(k!=='ord'&&k!=='prima'&&k!=='def')L.panel.insertAdjacentHTML('beforeend',learnC(Q.c))}
+ function done(ok){locked=true;G.i++;G.ms+=Math.round(performance.now()-t0);if(ok)G.correct++;progress(G,L);L.timer.innerHTML='';
+  const b=document.createElement('button');b.className='btn green avanti';b.textContent=G.i>=G.total?'Vedi il risultato 🏆':'Avanti ▶';b.onclick=()=>{SFX.tap();next()};L.panel.appendChild(b)}
+ const missName=()=>Q.c?Q.c.n:Q.k==='prima'?Q.items.slice().sort((a,b)=>a.d-b.d).map(c=>c.n).join(' › '):'';
+ function answer(b){if(locked)return;const id=b.dataset.id;
+  if(id===Q.right){b.classList.add('good');award(G,L,0,timed?timeBonus(t0,secs):0);L.panel.querySelectorAll('.opt').forEach(x=>{if(x!==b)x.classList.add('dim')});reveal();done(true)}
+  else{b.classList.add('bad');SFX.ko();miss(G,L,missName());L.say(pick(MSG_SHOW),'sad');
+   L.panel.querySelectorAll('.opt').forEach(x=>{if(x.dataset.id===Q.right)x.classList.add('good');else if(x!==b)x.classList.add('dim')});reveal();done(false)}}
+ function drawOrd(){L.panel.innerHTML=`<div class="ord">${Q.items.map(c=>{const i=picked.indexOf(c.id);return `<button class="opt ordb ${i>=0?'on':''}" data-id="${c.id}"><span class="num">${i>=0?i+1:''}</span>${c.ico} ${esc(c.n)}</button>`}).join('')}</div>`;
+  L.panel.querySelectorAll('.ordb').forEach(b=>b.onclick=()=>{if(locked)return;SFX.tap();const id=b.dataset.id,i=picked.indexOf(id);
+   if(i>=0)picked=picked.slice(0,i);else picked.push(id);if(picked.length===Q.items.length)checkOrd();else drawOrd()})}
+ /* due schede con la stessa data possono stare in qualunque ordine tra loro */
+ function checkOrd(){locked=true;const right=Q.items.slice().sort((a,b)=>a.d-b.d);const ok=picked.every((id,i)=>ST.by[id].d===right[i].d);
+  G.i++;G.ms+=Math.round(performance.now()-t0);L.timer.innerHTML='';
+  if(ok){G.correct++;award(G,L,0,timed?timeBonus(t0,secs):0)}else{SFX.ko();miss(G,L,right.map(c=>c.n).join(' › '));L.say(pick(MSG_SHOW),'sad')}
+  progress(G,L);
+  L.panel.innerHTML=`<div class="ord">${right.map((c,i)=>`<div class="opt ordb ${ST.by[picked[i]].d===c.d?'good':'bad'}"><span class="num">${i+1}</span>${c.ico} ${esc(c.n)}<small>${esc(c.lab)}</small></div>`).join('')}</div>`;
+  reveal();const b=document.createElement('button');b.className='btn green avanti';b.textContent=G.i>=G.total?'Vedi il risultato 🏆':'Avanti ▶';b.onclick=()=>{SFX.tap();next()};L.panel.appendChild(b)}
  later(next,250);
 }
 
