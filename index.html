@@ -456,6 +456,18 @@ grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto auto;grid-t
 .qh{background:#e3f1ff;color:var(--blue2)}.qc{background:#f3f4f6;color:#aab2bd}.qc.on{background:#7fd68e;color:#fff}
 .qn{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;text-align:center}
 .qn div{background:#f2f7ff;border-radius:14px;padding:10px}.qn span{font-size:28px;display:block}.qn b{font-size:24px;display:block}.qn small{color:var(--soft);font-weight:700}
+
+/* ---- italiano ---- */
+.mapbox.itm{background:linear-gradient(160deg,#fff5f8,#ffe4ec)}
+.sent{font-size:clamp(24px,4.2vw,40px);font-weight:800;line-height:1.7;max-width:720px;text-align:center;color:var(--ink)}
+.sent .sw{padding:2px 6px;border-radius:10px;transition:background .15s}
+.sent.grp .sw{background:rgba(255,255,255,.75);box-shadow:0 2px 0 rgba(0,0,0,.06);margin:0 2px;display:inline-block;line-height:1.3;padding:4px 8px}
+.sent.tap .sw{cursor:pointer;background:#fff;box-shadow:0 3px 0 #e8c3cf}
+.sent .sw.hl{background:var(--yellow);box-shadow:0 3px 0 #d9a91d}
+.sent .sw.on{background:#9fd8ff;box-shadow:0 3px 0 #4aa6f0}
+.sent .sw.good{background:#7fd68e;color:#fff}.sent .sw.bad{background:#ff8f9c;color:#fff}.sent .sw.miss{background:#fff;outline:3px dashed #2fc46a}
+.gap{color:var(--orange);font-weight:900}
+.qn div.on{background:#e6f9ea}.qn div.gold{background:#fff1b8;box-shadow:0 3px 0 #e9d27c}
 </style>
 </head>
 <body>
@@ -509,9 +521,10 @@ const RANKS_ST=[[0,'🦴',['Cercatrice di fossili','Cercatore di fossili']],[150
 const RANKS_EN=[[0,'🐣',['Little learner','Little learner']],[150,'🔤',['Word hunter','Word hunter']],[500,'🎧',['Good listener','Good listener']],[1200,'🗣️',['Chatterbox','Chatterbox']],[2500,'💂',['London explorer','London explorer']],[5000,'👑',['Queen of English','King of English']]];
 const RANKS_T=[[0,'🌱',['In partenza','In partenza']],[300,'🎒',['Zaino in spalla','Zaino in spalla']],[1000,'🧭',['Viaggiatrice','Viaggiatore']],[2500,'🗺️',['Grande viaggiatrice','Grande viaggiatore']],[5000,'🏆',['Campionessa dello zaino','Campione dello zaino']],[10000,'👑',['Regina dello zaino','Re dello zaino']]];
 const RANKS_MA=[[0,'🐣',['Contadita','Contadita']],[150,'➕',['Calcolatrice','Calcolatore']],[500,'✖️',['Maga delle tabelline','Mago delle tabelline']],[1200,'📐',['Geometra','Geometra']],[2500,'🧮',['Matematica','Matematico']],[5000,'👑',['Regina dei numeri','Re dei numeri']]];
-const RK={geo:RANKS,st:RANKS_ST,en:RANKS_EN,ma:RANKS_MA},MATN={geo:'geografia',st:'storia',en:'inglese',ma:'matematica'};
+const RANKS_IT=[[0,'🐣',['Prime parole','Prime parole']],[150,'✏️',['Piccola scrittrice','Piccolo scrittore']],[500,'📖',['Lettrice','Lettore']],[1200,'🏷️',['Esperta di grammatica','Esperto di grammatica']],[2500,'🖋️',['Poetessa','Poeta']],[5000,'👑',['Regina delle parole','Re delle parole']]];
+const RK={geo:RANKS,st:RANKS_ST,en:RANKS_EN,ma:RANKS_MA,it:RANKS_IT},MATN={geo:'geografia',st:'storia',en:'inglese',ma:'matematica',it:'italiano'};
 /* punti: SAVE.pts è il totale, SAVE.ptsM quelli di ogni materia */
-const matOf=cfg=>cfg.w==='ma'?'ma':cfg.w==='en'?'en':cfg.w==='st'||cfg.w==='stm'?'st':'geo';
+const matOf=cfg=>cfg.w==='it'?'it':cfg.w==='ma'?'ma':cfg.w==='en'?'en':cfg.w==='st'||cfg.w==='stm'?'st':'geo';
 function addPts(G){const m=matOf(G.cfg);SAVE.ptsM[m]=(SAVE.ptsM[m]||0)+G.score;SAVE.pts+=G.score}
 function rank(p,T){T=T||RANKS;let i=0;while(i+1<T.length&&p>=T[i+1][0])i++;const r=T[i],n=T[i+1];
  return{ico:r[1],t:gx(...r[2]),next:n?n[0]:null,pct:n?Math.round((p-r[0])/(n[0]-r[0])*100):100}}
@@ -591,6 +604,24 @@ function mascot(mood,size,who){const happy=mood!=='sad';who=who||MASC;const u=wh
   ${happy?'<circle cx="31" cy="76" r="5.5" fill="#ff8fb0" opacity=".5"/><circle cx="89" cy="76" r="5.5" fill="#ff8fb0" opacity=".5"/>':''}
   <g transform="rotate(-9 60 32)"><ellipse cx="60" cy="36" rx="27" ry="6" fill="#22232b"/><path d="M40 36c0-22 40-22 40 0z" fill="#30323e"/>
   <rect x="40" y="29" width="40" height="5.5" fill="#c62f3a"/></g>`}
+ else if(who==='it'){ // gatto con il libro
+  b=`<ellipse cx="60" cy="114" rx="30" ry="4.5" fill="rgba(90,40,0,.15)"/>
+  <path d="M84 100c14 2 22-8 18-20" fill="none" stroke="#e08a35" stroke-width="7" stroke-linecap="round"/>
+  <ellipse cx="60" cy="92" rx="25" ry="20" fill="#f6a54c"/>
+  <path d="M33 38L29 13 50 28zM87 38l4-25-21 15z" fill="#f6a54c" stroke="#e08a35" stroke-width="2" stroke-linejoin="round"/><path d="M35 32l-2-12 10 8zM85 32l2-12-10 8z" fill="#ffb3c7"/>
+  <ellipse cx="60" cy="52" rx="32" ry="27" fill="#f6a54c"/>
+  <path d="M52 28l2 8M60 26v9M68 28l-2 8" stroke="#d9822b" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="60" cy="63" rx="14" ry="10" fill="#ffe2c2"/>
+  ${eyes(47,73,50,7.5,4.6,'#2f6b3a')}
+  ${sad(47,73,50,7.5,'#f6a54c')}
+  <path d="M57 59h6l-3 4z" fill="#ff7fa0"/>
+  ${happy?'<path d="M54 65q3 4 6 0q3 4 6 0" fill="none" stroke="#22304f" stroke-width="2.4" stroke-linecap="round"/>':'<path d="M55 68q5-4 10 0" fill="none" stroke="#22304f" stroke-width="2.4" stroke-linecap="round"/>'}
+  <path d="M28 58l16 2M28 65l16-1M92 58l-16 2M92 65l-16-1" stroke="#7a4a1f" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
+  ${happy?'<circle cx="38" cy="64" r="4.5" fill="#ff8fb0" opacity=".55"/><circle cx="82" cy="64" r="4.5" fill="#ff8fb0" opacity=".55"/>':''}
+  <path d="M30 81l30 7 30-7v27l-30 7-30-7z" fill="#2a62c9"/>
+  <path d="M33 82l27 6v24l-27-6zM87 82l-27 6v24l27-6z" fill="#fff" stroke="#c9d6e6" stroke-width="1.2"/>
+  <path d="M38 89l17 4M38 94l17 4M38 99l12 3M82 89l-17 4M82 94l-17 4M82 99l-12 3" stroke="#9fb3cc" stroke-width="1.6" stroke-linecap="round"/>
+  <ellipse cx="33" cy="94" rx="6" ry="5" fill="#f6a54c" stroke="#e08a35" stroke-width="1.5"/><ellipse cx="87" cy="94" rx="6" ry="5" fill="#f6a54c" stroke="#e08a35" stroke-width="1.5"/>`}
  else if(who==='ma'){ // polpo che conta con i tentacoli
   b=`<ellipse cx="60" cy="114" rx="30" ry="4.5" fill="rgba(60,0,90,.15)"/>
   <g fill="none" stroke="#a95fd6" stroke-width="10" stroke-linecap="round"><path d="M42 80q-10 14-25 11"/><path d="M50 84q-4 17-16 23"/><path d="M60 86q0 17-5 25"/><path d="M70 84q4 17 16 23"/><path d="M78 80q10 14 25 11"/>
@@ -790,14 +821,14 @@ new MutationObserver(fitLater).observe(app,{childList:true,subtree:true});addEve
 function clouds(){return '<div class="clouds"><i></i><i></i><i></i></div>'}
 
 function home(){
- MASC=['en','st','ma'].includes(SAVE.mat)?SAVE.mat:'geo';const r=rankM(MASC),T=rankT(),pm=SAVE.ptsM[MASC]||0;
+ MASC=['en','st','ma','it'].includes(SAVE.mat)?SAVE.mat:'geo';const r=rankM(MASC),T=rankT(),pm=SAVE.ptsM[MASC]||0;
  app.innerHTML=`<div class="screen home">${clouds()}<div class="wrap">
   <div class="hero">${mascot('happy',120)}<div><h1>Zaino in Spalla <span id="zbag">🎒</span></h1><button class="hello" id="hello" style="border:0">${SAVE.avatar?esc(SAVE.avatar)+' ':''}Ciao, ${esc(SAVE.name||gx('esploratrice','esploratore'))}! · 👥 cambia</button></div></div>
   <div class="rankbox"><div class="ico">${r.ico}</div><div style="flex:1"><b>${r.t}</b><div class="bar"><i style="width:0"></i></div>
    <small>${pm} punti di ${MATN[MASC]}${r.next?' · prossimo livello a '+r.next:' · livello massimo!'}</small>
    <small class="tot">🎒 In tutto: ${T.ico} <b>${T.t}</b> · ${SAVE.pts} punti</small></div></div>
   ${matTabs()}
-  ${SAVE.mat==='en'?enHome():SAVE.mat==='st'?stHome():SAVE.mat==='ma'?maHome():`<div class="worlds">
+  ${SAVE.mat==='en'?enHome():SAVE.mat==='st'?stHome():SAVE.mat==='ma'?maHome():SAVE.mat==='it'?itHome():`<div class="worlds">
    <button class="world it" data-w="it"><span class="wico"><img src="${flagURL('IT')}" alt=""></span><b>Italia</b><small>Province e regioni</small></button>
    <button class="world eu" data-w="eu"><span class="wico">🌍</span><b>Europa</b><small>Nazioni, capitali e bandiere</small></button>
   </div>
@@ -818,12 +849,14 @@ function home(){
   if(m==='ascolto'&&!voiceOK()){SFX.ko();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');b.querySelector('small').textContent='Manca la voce inglese';return}
   SFX.tap();b.querySelector('small').textContent='⏳ Carico…';loadInglese().then(()=>go(setupEN,m)).catch(()=>{b.querySelector('small').textContent='Non riesco a caricarlo, riprova'})});
  app.querySelectorAll('.world[data-ma]').forEach(b=>b.onclick=()=>{SFX.tap();go(setupMA,b.dataset.ma)});
+ app.querySelectorAll('.world[data-it]').forEach(b=>b.onclick=()=>{SFX.tap();b.querySelector('small').textContent='⏳ Carico…';loadItaliano().then(()=>go(setupIT,b.dataset.it)).catch(()=>{b.querySelector('small').textContent='Non riesco a caricarlo, riprova'})});
  app.querySelectorAll('.world[data-st]').forEach(b=>b.onclick=()=>{const m=b.dataset.st;
   SFX.tap();b.querySelector('small').textContent='⏳ Carico…';loadStoria().then(()=>m==='mappa'?loadSTM():0).then(()=>go(setupST,m)).catch(()=>{b.querySelector('small').textContent='Non riesco a caricarlo, riprova'})});
  app.querySelector('#hello').onclick=()=>{SFX.tap();go(players)};
  app.querySelector('#mute').onclick=()=>{SAVE.mute=!SAVE.mute;save();home();SFX.tap()};
  app.querySelector('#pass').onclick=()=>{SFX.tap();const b=app.querySelector('#pass');
   if(SAVE.mat==='ma')return go(quaderno);
+  if(SAVE.mat==='it')return loadItaliano().then(()=>go(libroIT)).catch(()=>{b.textContent='Non riesco a caricarlo, riprova'});
   if(SAVE.mat==='en')return loadInglese().then(()=>go(dizionario)).catch(()=>{b.textContent='Non riesco a caricarlo, riprova'});
   if(SAVE.mat==='st')return loadStoria().then(loadSTMAP).then(()=>go(album)).catch(()=>{b.textContent='Non riesco a caricarlo, riprova'});
   go(passport)};
@@ -862,7 +895,7 @@ const CN={AF:{n:'Africa',short:'Africa',ico:'🦁',art:"l'Africa",sub:'54 nazion
  SA:{n:'America del Sud',short:'Sud America',ico:'🦜',art:"il Sud America",sub:'12 nazioni',bg:'linear-gradient(150deg,#6fd67a,#2fa14a)'},
  OC:{n:'Oceania',short:'Oceania',ico:'🦘',art:"l'Oceania",sub:'14 nazioni',bg:'linear-gradient(150deg,#41d1c0,#13a08f)'}};
 const UNLOCK={SA:5,NA:10,OC:15,AF:20,AS:25,mo:30};
-function starTot(){let s=0;for(const k in SAVE.best)if(!k.startsWith('en|')&&!k.startsWith('ma|')&&!/^stm?\|/.test(k))s+=SAVE.best[k]||0;return s}
+function starTot(){let s=0;for(const k in SAVE.best)if(!k.startsWith('en|')&&!k.startsWith('ma|')&&!k.startsWith('it|')&&!/^stm?\|/.test(k))s+=SAVE.best[k]||0;return s}
 function starST(){let s=0;for(const k in SAVE.best)if(/^stm?\|/.test(k))s+=SAVE.best[k]||0;return s}
 function starEN(){let s=0;for(const k in SAVE.best)if(k.startsWith('en|'))s+=SAVE.best[k]||0;return s}
 const isOpen=w=>SAVE.tutto||starTot()>=(UNLOCK[w]||0);
@@ -1200,8 +1233,8 @@ function finish(G){
  </div></div>`;
  app.querySelectorAll('.stars span').forEach((s,i)=>{if(i<stars)later(()=>{s.classList.add('on');SFX.pick()},400+i*350)});
  later(()=>{if(stars>=2){SFX.win();confetti()}},400+stars*350);
- app.querySelector('#again').onclick=()=>go(cfg.w==='ma'?quizMA:cfg.w==='st'?quizST:cfg.w==='en'?quizEN:cfg.mode==='puzzle'||cfg.mode==='regioni'?puzzle:cfg.mode==='fordina'?ordina:quiz,cfg);
- app.querySelector('#menu').onclick=()=>cfg.w==='ma'?go(setupMA,cfg.mode):cfg.w==='st'||cfg.w==='stm'?go(setupST,cfg.mode):cfg.w==='en'?go(setupEN,cfg.mode):go(world,wOf(cfg));
+ app.querySelector('#again').onclick=()=>go(cfg.w==='it'?quizIT:cfg.w==='ma'?quizMA:cfg.w==='st'?quizST:cfg.w==='en'?quizEN:cfg.mode==='puzzle'||cfg.mode==='regioni'?puzzle:cfg.mode==='fordina'?ordina:quiz,cfg);
+ app.querySelector('#menu').onclick=()=>cfg.w==='it'?go(setupIT,cfg.mode):cfg.w==='ma'?go(setupMA,cfg.mode):cfg.w==='st'||cfg.w==='stm'?go(setupST,cfg.mode):cfg.w==='en'?go(setupEN,cfg.mode):go(world,wOf(cfg));
 }
 
 /* =========================================================
@@ -1435,7 +1468,7 @@ const ENSHORT={colori:'Colori',numeri:'Numeri',animali:'Animali',selvatici:'Anim
 const DESC_EN={parole:{facile:'parole facili, 3 risposte',medio:'più parole, anche al contrario',difficile:'tutte le parole, 6 risposte, a tempo'},
  ascolto:{facile:'parole facili con le immagini',medio:'più parole, 4 risposte',difficile:'tutte, anche scritte, a tempo'},
  spelling:{facile:'parole corte e facili',medio:'parole fino a 8 lettere',difficile:'tutte, con lettere in più, a tempo'}};
-const MATS=[['geo','🌍','Geografia'],['st','🏛️','Storia'],['en','GB','Inglese'],['ma','🔢','Matematica']];
+const MATS=[['geo','🌍','Geografia'],['st','🏛️','Storia'],['it','📝','Italiano'],['en','GB','Inglese'],['ma','🔢','Matematica']];
 const matTabs=()=>`<div class="mats">${MATS.map(([id,ic,n])=>`<button class="mat${(SAVE.mat||'geo')===id||(id==='geo'&&!MATS.some(m=>m[0]===SAVE.mat))?' on':''}" data-mat="${id}"><span class="mi">${ic==='GB'?`<img src="${flagURL('GB')}" alt="">`:ic}</span>${n}</button>`).join('')}</div>`;
 function enHome(){const ok=voiceOK();
  return `<h2 class="gtitle" style="margin:6px 0 -6px;text-align:center"><img src="${flagURL('GB')}" alt="" style="height:.8em;border-radius:4px;vertical-align:-1px"> Impara l'inglese <small style="font-size:.7em;opacity:.8">· ⭐ ${starEN()}</small></h2>
@@ -1758,7 +1791,8 @@ const enKey=w=>w.e+'|'+w.th;
 function stampEN(w,k){const o=SAVE.enw=SAVE.enw||{},key=enKey(w);(o[key]=o[key]||{})[k]=1}
 function stampST(id,k){const o=SAVE.stc=SAVE.stc||{};(o[id]=o[id]||{})[k]=1}
 const cnt=o=>{let n=0;for(const k in o||{})n+=Object.keys(o[k]).length;return n};
-function passBtn(){if(SAVE.mat==='ma')return `<button class="btn white" id="pass">📓 Il mio quaderno · ${Object.keys((SAVE.mac||{}).f||{}).length} tabelline</button>`;
+function passBtn(){if(SAVE.mat==='it'){const o=SAVE.itc||{};let n=0;for(const k in o)n+=o[k];return `<button class="btn white" id="pass">📚 Il mio libro · ${n} risposte giuste</button>`}
+ if(SAVE.mat==='ma')return `<button class="btn white" id="pass">📓 Il mio quaderno · ${Object.keys((SAVE.mac||{}).f||{}).length} tabelline</button>`;
  if(SAVE.mat==='en')return `<button class="btn white" id="pass">📒 Il mio dizionario · ${cnt(SAVE.enw)} timbri</button>`;
  if(SAVE.mat==='st')return `<button class="btn white" id="pass">📜 Il mio album · ${cnt(SAVE.stc)} timbri</button>`;
  return `<button class="btn white" id="pass">🛂 Il mio passaporto · ${stampCount()} timbri</button>`}
@@ -2012,6 +2046,176 @@ function quaderno(){const o=SAVE.mac||{f:{},n:{}};let cells='<span class="qh">×
   <div class="card" style="text-align:center;font-weight:800">Tabelline imparate: <b style="font-size:24px">${nf}</b> su 55<br><small style="color:var(--soft)">Le caselle colorate sono le moltiplicazioni che hai già risolto giuste</small></div>
   <div class="card"><div class="qgrid">${cells}</div></div>
   <div class="card"><h3>Risposte giuste</h3><div class="qn">${MAMODES.map(m=>`<div><span>${m.ico}</span><b>${o.n[m.id]||0}</b><small>${m.t}</small></div>`).join('')}</div></div>
+ </div></div>`;
+ app.querySelector('#back').onclick=()=>go(home)}
+
+/* =========================================================
+   ITALIANO (grammatica)
+   ========================================================= */
+const ITMODES=[{id:'gram',ico:'🏷️',t:'Che parola è?',d:'Analisi grammaticale',bg:'linear-gradient(150deg,#ff7d8f,#e0435a)'},
+ {id:'verbi',ico:'⏱️',t:'I verbi',d:'Tempi, modi, persone',bg:'linear-gradient(150deg,#ffb84d,#f08a24)'},
+ {id:'ort',ico:'✏️',t:'Ortografia',d:'Scrivere giusto',bg:'linear-gradient(150deg,#6fd67a,#2fa14a)'},
+ {id:'logica',ico:'🧩',t:'Analisi logica',d:'Soggetto, predicato e complementi',bg:'linear-gradient(150deg,#4fc7e8,#1f97c4)'},
+ {id:'par',ico:'🔤',t:'Parole',d:'Contrari, sinonimi, plurali',bg:'linear-gradient(150deg,#b07bff,#7a4fe0)'},
+ {id:'regole',ico:'📖',t:'Le regole',d:'Ripassa la grammatica',bg:'linear-gradient(150deg,#41d1c0,#13a08f)'}];
+const DESC_IT={gram:{facile:'nome, articolo, aggettivo, verbo',medio:'tutte le parti del discorso',difficile:'frasi difficili, 6 risposte, a tempo'},
+ verbi:{facile:'presente, passato, futuro e persone',medio:'i tempi dell\'indicativo',difficile:'congiuntivo, condizionale e tempi composti'},
+ ort:{facile:'h, accenti, qu e cu, doppie',medio:'apostrofi, accenti, gli e li',difficile:'plurali difficili e verbi giusti'},
+ logica:{facile:'soggetto, predicato, espansioni',medio:'i primi complementi',difficile:'tutti i complementi, a tempo'},
+ par:{facile:'le parole più facili',medio:'più parole, 4 risposte',difficile:'tutte, 6 risposte, a tempo'}};
+const AREAS_IT={par:['Tutto','Contrari','Sinonimi','Plurali','Femminili','Alterati']};
+const POS={art:'articolo',nom:'nome',agg:'aggettivo',ver:'verbo',avv:'avverbio',pro:'pronome',pre:'preposizione',con:'congiunzione',int:'interiezione'};
+const LOG={sog:'soggetto',pv:'predicato verbale',pn:'predicato nominale',ogg:'compl. oggetto',spec:'compl. di specificazione',ter:'compl. di termine',luo:'compl. di luogo',
+ tem:'compl. di tempo',mez:'compl. di mezzo',comp:'compl. di compagnia',mod:'compl. di modo',cau:'compl. di causa',age:"compl. d'agente",app:'apposizione'};
+function itHome(){
+ return `<h2 class="gtitle" style="margin:6px 0 -6px;text-align:center">🐱 Parole e grammatica <small style="font-size:.7em;opacity:.8">· ⭐ ${starIT()}</small></h2>
+ <div class="worlds conts ma">${ITMODES.map(m=>`<button class="world ct" data-it="${m.id}" style="background:${m.bg}"><span class="wico">${m.ico}</span><b>${m.t}</b><small>${m.d}${m.id==='regole'?'':' '+starsTxt(bestFor('it',m.id))}</small></button>`).join('')}</div>`}
+function starIT(){let s=0;for(const k in SAVE.best)if(k.startsWith('it|'))s+=SAVE.best[k]||0;return s}
+
+let IT2=null;
+function loadItaliano(){const parse=()=>{if(IT2)return;const I=window.ITALIANO;
+  const gram=I.gram.split('\n').map(l=>{const [lv,f]=l.split('|');return{lv:+lv,w:f.split(' ').map(t=>{const [x,g]=t.split('/');return{x,g}})}});
+  const logica=I.logica.split('\n').map(l=>{const [lv,f]=l.split('|');return{lv:+lv,g:f.split(' / ').map(t=>{const [x,k]=t.split('#');return{x,k}})}});
+  const ort=I.ort.split('\n').map(l=>{const p=l.split('|');return{f:p[0],ok:p[1],ko:p[2].split(','),lv:+p[3],r:p[4]}});
+  const par=I.par.split('\n').map(l=>{const p=l.split('|');return{t:p[0],a:p[1],b:p[2],lv:+p[3]}});
+  const regole=I.regole.split('\n').map(l=>{const p=l.split('|');return{t:p[0],x:p[1]}});
+  IT2={gram,logica,ort,par,regole}};
+ if(window.ITALIANO){parse();return Promise.resolve()}
+ return new Promise((res,rej)=>{const s=document.createElement('script');s.src='italiano.js';s.onload=()=>{if(window.ITALIANO){parse();res()}else rej()};s.onerror=rej;document.head.appendChild(s)})}
+
+function setupIT(mode){
+ if(mode==='regole')return go(regoleIT);
+ const M=ITMODES.find(m=>m.id===mode),ar=AREAS_IT[mode];let sel=ar?(SAVE.itA&&ar.includes(SAVE.itA)?SAVE.itA:ar[0]):'-';
+ const top=`<div class="topnav"><button class="iconbtn" id="back">←</button><h2>${M.ico} ${M.t}</h2></div>`;
+ if(ar)app.innerHTML=`<div class="screen">${clouds()}<div class="wrap" style="z-index:1">${top}
+  <div class="pzgrid"><div class="card"><h3>Che cosa vuoi giocare?</h3><div class="chips th">${ar.map((a,i)=>`<button class="chip ${i===0?'big':''} ${a===sel?'on':''}" data-a="${a}">${esc(a)}${bestArea('it',mode,a)}</button>`).join('')}</div></div>
+  <div class="card" style="text-align:center"><h3>Scegli il livello</h3><div id="dd"></div></div></div></div></div>`;
+ else app.innerHTML=`<div class="screen">${clouds()}<div class="wrap" style="z-index:1">${top}<div class="diffwrap"><div class="card"><h3>Scegli il livello</h3><div id="dd"></div></div></div></div></div>`;
+ app.querySelector('#back').onclick=()=>go(home);
+ const draw=()=>{const dd=app.querySelector('#dd');dd.innerHTML=diffButtons('it',mode,sel,DESC_IT[mode]);
+  dd.querySelectorAll('.diff').forEach(b=>b.onclick=()=>{SFX.tap();go(quizIT,{w:'it',mode,diff:b.dataset.d,area:sel})})};draw();
+ app.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{SFX.tap();sel=c.dataset.a;SAVE.itA=sel;save();app.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));draw()});
+}
+function regoleIT(){
+ app.innerHTML=`<div class="screen scroll">${clouds()}<div class="wrap" style="z-index:1">
+  <div class="topnav"><button class="iconbtn" id="back">←</button><h2>📖 Le regole</h2></div>
+  <div class="stcards">${IT2.regole.map(r=>`<div class="stcard"><span class="ic">📌</span><div><b>${esc(r.t)}</b><small>${esc(r.x)}</small></div></div>`).join('')}</div></div></div>`;
+ app.querySelector('#back').onclick=()=>go(home)}
+
+/* ---- coniugazione dei verbi regolari (più essere e avere) ---- */
+const PERS=['io','tu','lui','noi','voi','loro'];
+const VERBI=[['cantare',1],['parlare',1],['giocare',1],['mangiare',1],['studiare',1],['guardare',1],['lavorare',1],['ballare',1],
+ ['temere',2],['credere',2],['vendere',2],['ripetere',2],['ricevere',2],['dormire',3],['sentire',3],['partire',3,'e'],['finire',3,'isc'],['capire',3,'isc'],['pulire',3,'isc']];
+const ESS={pres:['sono','sei','è','siamo','siete','sono'],imp:['ero','eri','era','eravamo','eravate','erano'],rem:['fui','fosti','fu','fummo','foste','furono'],fut:['sarò','sarai','sarà','saremo','sarete','saranno'],
+ cond:['sarei','saresti','sarebbe','saremmo','sareste','sarebbero'],cpres:['sia','sia','sia','siamo','siate','siano'],cimp:['fossi','fossi','fosse','fossimo','foste','fossero'],part:'stato'};
+const AVE={pres:['ho','hai','ha','abbiamo','avete','hanno'],imp:['avevo','avevi','aveva','avevamo','avevate','avevano'],rem:['ebbi','avesti','ebbe','avemmo','aveste','ebbero'],fut:['avrò','avrai','avrà','avremo','avrete','avranno'],
+ cond:['avrei','avresti','avrebbe','avremmo','avreste','avrebbero'],cpres:['abbia','abbia','abbia','abbiamo','abbiate','abbiano'],cimp:['avessi','avessi','avesse','avessimo','aveste','avessero'],part:'avuto'};
+const TEMPI={pres:'indicativo presente',imp:'indicativo imperfetto',pp:'indicativo passato prossimo',rem:'indicativo passato remoto',fut:'indicativo futuro semplice',
+ tpp:'indicativo trapassato prossimo',fant:'indicativo futuro anteriore',cond:'condizionale presente',cpres:'congiuntivo presente',cimp:'congiuntivo imperfetto'};
+const TSIMPLE={pres:'presente',imp:'passato',pp:'passato',rem:'passato',fut:'futuro',tpp:'passato',fant:'futuro'};
+function coniuga(inf,c,tipo){const st=inf.slice(0,-3),T={};const isc=tipo==='isc';
+ const j=(s,e)=>{ // ortografia: c/g + e,i → ch/gh; ci/gi + e,i → c/g; i + i → i
+  if(/[cg]$/.test(s)&&/^[ei]/.test(e))return s+'h'+e;
+  if(/[cg]i$/.test(s)&&/^[ei]/.test(e))return s.slice(0,-1)+e;
+  if(/i$/.test(s)&&/^i/.test(e))return s+e.slice(1);
+  return s+e};
+ const E={1:{pres:['o','i','a','iamo','ate','ano'],imp:['avo','avi','ava','avamo','avate','avano'],rem:['ai','asti','ò','ammo','aste','arono'],fut:['erò','erai','erà','eremo','erete','eranno'],
+   cond:['erei','eresti','erebbe','eremmo','ereste','erebbero'],cpres:['i','i','i','iamo','iate','ino'],cimp:['assi','assi','asse','assimo','aste','assero'],part:'ato'},
+  2:{pres:['o','i','e','iamo','ete','ono'],imp:['evo','evi','eva','evamo','evate','evano'],rem:['ei','esti','é','emmo','este','erono'],fut:['erò','erai','erà','eremo','erete','eranno'],
+   cond:['erei','eresti','erebbe','eremmo','ereste','erebbero'],cpres:['a','a','a','iamo','iate','ano'],cimp:['essi','essi','esse','essimo','este','essero'],part:'uto'},
+  3:{pres:isc?['isco','isci','isce','iamo','ite','iscono']:['o','i','e','iamo','ite','ono'],imp:['ivo','ivi','iva','ivamo','ivate','ivano'],rem:['ii','isti','ì','immo','iste','irono'],fut:['irò','irai','irà','iremo','irete','iranno'],
+   cond:['irei','iresti','irebbe','iremmo','ireste','irebbero'],cpres:isc?['isca','isca','isca','iamo','iate','iscano']:['a','a','a','iamo','iate','ano'],cimp:['issi','issi','isse','issimo','iste','issero'],part:'ito'}}[c];
+ for(const t of ['pres','imp','rem','fut','cond','cpres','cimp'])T[t]=E[t].map(e=>j(st,e));
+ const part=st+E.part,ess=tipo==='e',A=ess?ESS:AVE,pp=i=>ess?(i<3?part:part.slice(0,-1)+'i'):part;
+ T.pp=A.pres.map((a,i)=>a+' '+pp(i));T.tpp=A.imp.map((a,i)=>a+' '+pp(i));T.fant=A.fut.map((a,i)=>a+' '+pp(i));return T}
+const CONJ={};VERBI.forEach(([v,c,t])=>CONJ[v]=coniuga(v,c,t));
+CONJ.essere=Object.assign({},ESS,{pp:ESS.pres.map((a,i)=>a+' '+(i<3?'stato':'stati')),tpp:ESS.imp.map((a,i)=>a+' '+(i<3?'stato':'stati')),fant:ESS.fut.map((a,i)=>a+' '+(i<3?'stato':'stati'))});
+CONJ.avere=Object.assign({},AVE,{pp:AVE.pres.map(a=>a+' avuto'),tpp:AVE.imp.map(a=>a+' avuto'),fant:AVE.fut.map(a=>a+' avuto')});
+const CONIUG={essere:'ausiliare',avere:'ausiliare'};VERBI.forEach(([v,c])=>CONIUG[v]=c);
+/* una forma è usabile se non si confonde con un'altra dello stesso verbo */
+function formsOf(v,tempi){const out=[],cnt={};for(const t of Object.keys(CONJ[v]))if(Array.isArray(CONJ[v][t]))CONJ[v][t].forEach(f=>cnt[f]=(cnt[f]||0)+1);
+ tempi.forEach(t=>CONJ[v][t].forEach((f,i)=>{if(cnt[f]===1)out.push({v,t,i,f})}));return out}
+
+/* ---- generatori ---- */
+function qGram(cfg,used){const d=cfg.diff,lv=ENLV[d],no=DIFF[d].opts;const pool=IT2.gram.filter(s=>s.lv<=lv);
+ const fr=pool.filter(s=>!used.has(s)),S=pick(fr.length?fr:pool),okT=d==='facile'?['art','nom','agg','ver']:Object.keys(POS);used.add(S);
+ const idx=S.w.map((w,i)=>i).filter(i=>okT.includes(S.w[i].g));
+ if(d!=='difficile'&&RND()<.35){const g=pick(okT.filter(t=>S.w.some(w=>w.g===t)&&t!=='int'));
+  return{k:'find',S,g,ans:S.w.map((w,i)=>w.g===g?i:-1).filter(i=>i>=0),text:`Tocca <b>${{art:'tutti gli articoli',nom:'tutti i nomi',agg:'tutti gli aggettivi',ver:'tutti i verbi',avv:'tutti gli avverbi',pro:'tutti i pronomi',pre:'tutte le preposizioni',con:'tutte le congiunzioni'}[g]}</b>`,
+   explain:`${POS[g][0].toUpperCase()+POS[g].slice(1)}: ${S.w.filter(w=>w.g===g).map(w=>w.x.replace(/'$/,"'")).join(', ')}`}}
+ const i=pick(idx),g=S.w[i].g;const opts=d==='facile'?['art','nom','agg','ver']:pickDistinct(g,[Object.keys(POS).filter(t=>t!==g)],no,x=>x);
+ return{k:'pos',S,i,ans:g,text:'Che parola è quella evidenziata?',opts:opts.map(x=>({id:x,h:POS[x]})),explain:`«${S.w[i].x}» è ${{pre:'una ',con:'una ',int:"un'"}[g]||'un '}${POS[g]}`}}
+function sentHTML(S,hl,tap){return `<div class="sent${tap?' tap':''}">${S.w.map((w,i)=>`<span class="sw${i===hl?' hl':''}" data-i="${i}">${esc(w.x)}</span>${/'$/.test(w.x)?'':' '}`).join('')}</div>`}
+function qLog(cfg,used){const d=cfg.diff,lv=ENLV[d],no=DIFF[d].opts;const fl=IT2.logica.filter(s=>s.lv<=lv&&!used.has(s)),S=pick(fl.length?fl:IT2.logica.filter(s=>s.lv<=lv));used.add(S);
+ const easy=k=>k==='sog'?'sog':k==='pv'||k==='pn'?'pred':'esp',EL={sog:'soggetto',pred:'predicato',esp:'espansione (complemento)'};
+ if(d==='facile'){if(RND()<.4){const k=pick(['sog','pred']);const ans=S.g.map((g,i)=>easy(g.k)===k?i:-1).filter(i=>i>=0);if(ans.length===1)return{k:'tapg',S,ans:ans[0],text:`Tocca il <b>${EL[k]}</b>`,explain:`${EL[k][0].toUpperCase()+EL[k].slice(1)}: «${S.g[ans[0]].x.replace(/,$/,'')}»`}}
+  const i=ri(0,S.g.length-1),a=easy(S.g[i].k);return{k:'grp',S,i,ans:a,text:'Che cos\'è il gruppo evidenziato?',opts:['sog','pred','esp'].map(x=>({id:x,h:EL[x]})),explain:`«${S.g[i].x.replace(/,$/,'')}» è ${a==='sog'?'il soggetto':a==='pred'?'il predicato':'un\'espansione'}`}}
+ const i=ri(0,S.g.length-1),k=S.g[i].k;const all=d==='medio'?['sog','pv','pn','ogg','spec','ter','luo','tem','mez','comp']:Object.keys(LOG);
+ const opts=pickDistinct(k,[all.filter(x=>x!==k)],no,x=>x);
+ return{k:'grp',S,i,ans:k,text:'Che cos\'è il gruppo evidenziato?',opts:opts.map(x=>({id:x,h:LOG[x]})),explain:`«${S.g[i].x.replace(/,$/,'')}» è ${/^compl/.test(LOG[k])?'un '+LOG[k].replace('compl.','complemento'):k==='app'?"un'apposizione":'il '+LOG[k]}`}}
+function grpHTML(S,hl,tap){return `<div class="sent grp${tap?' tap':''}">${S.g.map((g,i)=>`<span class="sw${i===hl?' hl':''}" data-i="${i}">${esc(g.x)}</span>`).join(' ')}</div>`}
+function qVerb(cfg){const d=cfg.diff,no=DIFF[d].opts;const vs=Object.keys(CONJ).filter(v=>d==='facile'?!['ricevere','ripetere','temere'].includes(v):true);
+ const tempi=d==='facile'?['pres','imp','fut','pp']:d==='medio'?['pres','imp','pp','rem','fut']:['pres','imp','pp','rem','fut','tpp','fant','cond','cpres','cimp'];
+ const k=d==='facile'?pick(['quando','quando','chi','coniug']):d==='medio'?pick(['tempo','tempo','forma','chi']):pick(['tempo','tempo','forma']);
+ if(k==='coniug'){const v=pick(VERBI)[0];return{stage:`<div class="calc" style="font-size:clamp(34px,6vw,60px)">${v}</div>`,text:'A quale coniugazione appartiene?',ans:String(CONIUG[v]),opts:[1,2,3].map(x=>({id:String(x),h:x+'ª coniugazione (-'+['are','ere','ire'][x-1]+')'})),explain:`«${v}» finisce in -${v.slice(-3)}: ${CONIUG[v]}ª coniugazione`}}
+ const F=pick(formsOf(pick(vs),tempi));
+ const big=`<div class="calc" style="font-size:clamp(30px,5.5vw,56px)">${k==='forma'?PERS[F.i]+' ___':PERS[F.i]+' '+F.f}</div>`;
+ if(k==='quando'){const a=TSIMPLE[F.t];return{stage:big,text:'Presente, passato o futuro?',ans:a,opts:['passato','presente','futuro'].map(x=>({id:x,h:x})),explain:`«${F.f}» è ${a} (${TEMPI[F.t]})`}}
+ if(k==='chi'){const f=F.f;const P=PERS.map(p=>p);return{stage:`<div class="calc" style="font-size:clamp(30px,5.5vw,56px)">___ ${f}</div>`,text:'Chi? Scegli la persona',ans:PERS[F.i],opts:pickDistinct(PERS[F.i],[P],Math.min(no,6),x=>x).map(x=>({id:x,h:x})),explain:`${PERS[F.i]} ${f}: ${['prima','seconda','terza'][F.i%3]} persona ${F.i<3?'singolare':'plurale'}`}}
+ if(k==='tempo'){const opts=pickDistinct(F.t,[tempi.filter(t=>t!==F.t)],no,x=>x);return{stage:big+`<div class="subword">(${F.v})</div>`,text:'In che tempo è il verbo?',ans:F.t,opts:opts.map(t=>({id:t,h:d==='medio'?TEMPI[t].replace('indicativo ',''):TEMPI[t]})),explain:`«${F.f}» è ${TEMPI[F.t]} di ${F.v}`}}
+ const cands=[];Object.keys(CONJ[F.v]).forEach(t=>{if(Array.isArray(CONJ[F.v][t]))CONJ[F.v][t].forEach((f,i)=>{if(f!==F.f&&(i===F.i||t===F.t))cands.push(f)})});
+ return{stage:big+`<div class="subword">${F.v} · ${TEMPI[F.t]}</div>`,text:'Quale forma è giusta?',ans:F.f,opts:pickDistinct(F.f,[cands],no,x=>x).map(x=>({id:x,h:x})),explain:`${PERS[F.i]} ${F.f} (${TEMPI[F.t]} di ${F.v})`}}
+function qOrt(cfg,used){const d=cfg.diff,lv=ENLV[d];let pool=IT2.ort.filter(o=>o.lv<=lv&&!used.has(o));if(d!=='facile'&&RND()<.6){const p2=pool.filter(o=>o.lv===lv);if(p2.length)pool=p2}if(!pool.length)pool=IT2.ort.filter(o=>o.lv<=lv);
+ const o=pick(pool);used.add(o);const opts=shuffle([o.ok,...o.ko]);
+ return{stage:`<div class="probl" style="text-align:center">${esc(o.f).replace('___','<span class="gap">___</span>')}</div>`,text:'Quale va nello spazio?',ans:o.ok,opts:opts.map(x=>({id:x,h:esc(x)})),explain:o.r,full:o.f.replace('___',o.ok)}}
+function qPar(cfg,used){const d=cfg.diff,lv=ENLV[d],no=DIFF[d].opts,T={Contrari:'con',Sinonimi:'sin',Plurali:'pl',Femminili:'fe',Alterati:'al'}[cfg.area];
+ let pool=IT2.par.filter(p=>p.lv<=lv&&(!T||p.t===T)&&!used.has(p));if(!pool.length)pool=IT2.par.filter(p=>(!T||p.t===T));const p=pick(pool);used.add(p);
+ const Q={con:`Qual è il contrario di <b>${p.a}</b>?`,sin:`Quale parola vuol dire come <b>${p.a}</b>?`,pl:`Qual è il plurale di <b>${p.a}</b>?`,fe:`Qual è il femminile di <b>${p.a}</b>?`,al:`Che tipo di parola è <b>${p.a}</b>?`}[p.t];
+ let opts;if(p.t==='al'){const all=['diminutivo','accrescitivo','vezzeggiativo','dispregiativo'];opts=no<4?[p.b,...shuffle(all.filter(x=>x!==p.b)).slice(0,2)]:all}
+ else{const same=IT2.par.filter(x=>x.t===p.t&&x!==p).map(x=>x.b);const tricks=p.t==='pl'?[p.a.replace(/o$/,'i'),p.a.replace(/a$/,'e'),p.a+'i',p.a.replace(/o$/,'a')]:p.t==='fe'?[p.a.replace(/[oe]$/,'a'),p.a.replace(/e$/,'essa'),p.a.replace(/ore$/,'ora')]:[p.a];
+  opts=pickDistinct(p.b,[tricks.filter(x=>x!==p.a&&x!==p.b),same],no,x=>x===p.a?null:x)}
+ opts=uniq(opts.includes(p.b)?opts:[p.b,...opts]).slice(0,Math.max(no,p.t==='al'?4:no));if(!opts.includes(p.b))opts[0]=p.b;
+ return{stage:`<div class="calc" style="font-size:clamp(34px,6vw,60px)">${p.a}</div>`,text:Q,ans:p.b,opts:shuffle(opts).map(x=>({id:x,h:esc(x)})),explain:`${p.a} → ${p.b}`}}
+
+function quizIT(cfg){MASC='it';
+ const L=gameLayout();L.mapbox.classList.add('en','itm');const stage=document.createElement('div');stage.className='enstage';L.mapbox.prepend(stage);
+ L.quit.onclick=()=>cfg.challenge&&window.SFIDE?go(SFIDE.home):go(setupIT,cfg.mode);CUR={destroy(){}};
+ let qs=[];if(cfg.seed!=null)RND=seeded(cfg.seed);try{const used=new Set(),seen=new Set();for(let t=0;qs.length<(cfg.n||10)&&t<200;t++){
+   const q={gram:qGram,verbi:qVerb,ort:qOrt,logica:qLog,par:qPar}[cfg.mode](cfg,used);const key=q.text+(q.stage||'')+(q.S?JSON.stringify(q.S).slice(0,40)+q.i:'');if(seen.has(key))continue;seen.add(key);qs.push(q)}}finally{RND=Math.random}
+ const G=newState(cfg,qs.length);G.correct=0;G.ms=0;const timed=cfg.diff==='difficile',secs=25;let q,t0,locked,sel;
+ function next(){if(G.i>=G.total)return finish(G);q=qs[G.i];locked=false;sel=new Set();progress(G,L);L.timer.innerHTML='';L.ptext.innerHTML=q.text;
+  if(q.k==='pos')stage.innerHTML=sentHTML(q.S,q.i);else if(q.k==='find')stage.innerHTML=sentHTML(q.S,-1,true);
+  else if(q.k==='grp')stage.innerHTML=grpHTML(q.S,q.i);else if(q.k==='tapg')stage.innerHTML=grpHTML(q.S,-1,true);else stage.innerHTML=q.stage;
+  if(q.k==='find'){L.panel.innerHTML=`<div class="hintbox">👆 Tocca le parole nella frase</div><button class="btn green" id="chk">Controlla ✓</button>`;
+   stage.querySelectorAll('.sw').forEach(s=>s.onclick=()=>{if(locked)return;SFX.tap();const i=+s.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);s.classList.toggle('on',sel.has(i))});
+   L.panel.querySelector('#chk').onclick=()=>{if(locked)return;const ok=sel.size===q.ans.length&&q.ans.every(i=>sel.has(i));
+    stage.querySelectorAll('.sw').forEach(s=>{const i=+s.dataset.i,a=q.ans.includes(i);s.classList.remove('on');s.classList.add(a?(sel.has(i)?'good':'miss'):(sel.has(i)?'bad':'x'))});result(ok)}}
+  else if(q.k==='tapg'){L.panel.innerHTML=`<div class="hintbox">👆 Tocca un gruppo di parole nella frase</div>`;
+   stage.querySelectorAll('.sw').forEach(s=>s.onclick=()=>{if(locked)return;const i=+s.dataset.i,ok=i===q.ans;s.classList.add(ok?'good':'bad');if(!ok)stage.querySelector(`.sw[data-i="${q.ans}"]`).classList.add('miss');result(ok)})}
+  else{L.panel.innerHTML=`<div class="opts">${q.opts.map(o=>`<button class="opt" data-id="${esc(o.id)}">${o.h}</button>`).join('')}</div>`;
+   L.panel.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(locked)return;const ok=b.dataset.id===String(q.ans);b.classList.add(ok?'good':'bad');
+    L.panel.querySelectorAll('.opt').forEach(x=>{if(x.dataset.id===String(q.ans))x.classList.add('good');else if(x!==b)x.classList.add('dim')});
+    if(q.k==='pos'||q.k==='grp'){const s=stage.querySelector('.sw.hl');if(s)s.classList.add(ok?'good':'bad')}
+    if(q.full)stage.innerHTML=`<div class="probl" style="text-align:center">${esc(q.full)}</div>`;result(ok)})}
+  t0=timed?startTimer(L,secs):performance.now()}
+ function result(ok){if(ok){award(G,L,0,timed?timeBonus(t0,secs):0);stampIT(cfg.mode,q)}else{SFX.ko();miss(G,L,q.explain);L.say(pick(MSG_SHOW),'sad')}
+  locked=true;G.i++;G.ms+=Math.round(performance.now()-t0);if(ok)G.correct++;progress(G,L);L.timer.innerHTML='';const c=L.panel.querySelector('#chk');if(c)c.remove();const h=L.panel.querySelector('.hintbox');if(h)h.remove();
+  L.panel.insertAdjacentHTML('beforeend',`<div class="learn"><span class="lp">${ok?'✅':'💡'}</span><div>${esc(q.explain)}</div></div>`);
+  const b=document.createElement('button');b.className='btn green avanti';b.textContent=G.i>=G.total?'Vedi il risultato 🏆':'Avanti ▶';b.onclick=()=>{SFX.tap();next()};L.panel.appendChild(b)}
+ later(next,250);
+}
+
+/* ---- il mio libro: che cosa hai già imparato ---- */
+function stampIT(mode,q){const o=SAVE.itc=SAVE.itc||{};const add=k=>o[k]=(o[k]||0)+1;
+ if(mode==='gram')add('p:'+(q.k==='pos'?q.ans:q.g));else if(mode==='logica')add('l:'+(q.k==='tapg'?(q.S.g[q.ans].k):q.ans));else add(mode)}
+function libroIT(){const o=SAVE.itc||{};const badge=(ico,n,v)=>`<div class="${v>=10?'gold':v?'on':''}"><span>${ico}</span><b>${v||0}</b><small>${esc(n)}</small></div>`;
+ const EL={sog:'soggetto',pred:'predicato',esp:'espansione'};
+ app.innerHTML=`<div class="screen scroll">${clouds()}<div class="wrap" style="z-index:1">
+  <div class="topnav"><button class="iconbtn" id="back">←</button><h2>📚 Il mio libro</h2></div>
+  <div class="card" style="text-align:center;font-weight:800">Ogni numero conta le risposte giuste.<br><small style="color:var(--soft)">Arriva a 10 per far diventare d'oro la casella!</small></div>
+  <div class="card"><h3>🏷️ Le parti del discorso</h3><div class="qn">${Object.keys(POS).map(k=>badge('🏷️',POS[k],o['p:'+k])).join('')}</div></div>
+  <div class="card"><h3>🧩 Analisi logica</h3><div class="qn">${Object.keys(LOG).concat(['pred','esp']).map(k=>badge('🧩',LOG[k]||EL[k],o['l:'+k])).join('')}</div></div>
+  <div class="card"><h3>✏️ Gli altri giochi</h3><div class="qn">${badge('⏱️','verbi',o.verbi)}${badge('✏️','ortografia',o.ort)}${badge('🔤','parole',o.par)}</div></div>
  </div></div>`;
  app.querySelector('#back').onclick=()=>go(home)}
 
