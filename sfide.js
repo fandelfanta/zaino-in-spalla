@@ -38,14 +38,20 @@ const THEMES=[
  {t:'Asia fisica',ico:'🐼',cfg:{w:'fAS',mode:'fmista',area:'Tutto'}},
  {t:'Nord America fisico',ico:'🗽',cfg:{w:'fNA',mode:'fmista',area:'Tutto'}},
  {t:'Sud America fisico',ico:'🦜',cfg:{w:'fSA',mode:'fmista',area:'Tutto'}},
- {t:'Oceania fisica',ico:'🦘',cfg:{w:'fOC',mode:'fmista',area:'Tutto'}}];
+ {t:'Oceania fisica',ico:'🦘',cfg:{w:'fOC',mode:'fmista',area:'Tutto'}},
+ {t:'Storia antica',ico:'🏛️',cfg:{w:'st',mode:'quiz',area:'Tutto'}},
+ {t:'Linea del tempo',ico:'⏳',cfg:{w:'st',mode:'tempo',area:'Tutto'}},
+ {t:'Parole inglesi',ico:'💂',cfg:{w:'en',mode:'parole',area:'Tutto'}},
+ {t:'Grammatica',ico:'🏷️',cfg:{w:'it',mode:'gram',area:'-'}},
+ {t:'Calcolo veloce',ico:'⚡',cfg:{w:'ma',mode:'calc',area:'Tutto'}},
+ {t:'Animali',ico:'🐾',cfg:{w:'sc',mode:'animali',area:'-'}}];
 const NQ=12;
 // fino alla settimana 50 del 2026 giravano 7 temi; dalla 51 girano tutti, partendo dall'Italia fisica
 const themeOf=week=>{const y=parseInt(week,10)||0,w=parseInt(String(week).split('W')[1],10)||0;
  return y*100+w<202651?THEMES[w%7]:THEMES[ROT[(((y-2026)*53+w-51)%ROT.length+ROT.length)%ROT.length]]};
 // ordine di rotazione: temi fisici alternati a quelli classici (indici di THEMES)
-const ROT=[7,8,0,9,1,10,2,11,3,12,4,13,5,6];
-const loadTh=th=>th.cfg.w==='mo'?loadMondo():isFis(th.cfg.w)?loadFisica(th.cfg.w):Promise.resolve();
+const ROT=[7,14,18,8,16,0,19,9,17,1,15,10,2,11,3,12,4,13,5,6];
+const loadTh=th=>loadFor(th.cfg);
 const mmss=ms=>{const s=Math.round((ms||0)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const medal=i=>['🥇','🥈','🥉'][i]||`<span class="pos">${i+1}</span>`;
 
@@ -181,7 +187,7 @@ function duelCard(du,sq){
 function duelCfg(th,seed,ch){return Object.assign({diff:'medio',area:'-'},th.cfg,{n:DN,tries:1,seed,challenge:ch})}
 async function playDuel(btn){btn.disabled=true;
  try{const d=await rpc('start_duel',auth({p_duel:+btn.dataset.duel}));const th=THEMES[d.theme]||THEMES[0];await loadTh(th);
-  go(quiz,duelCfg(th,d.seed,{type:'duel',id:d.id}))}
+  const c=duelCfg(th,d.seed,{type:'duel',id:d.id});go(gameFor(c),c)}
  catch(e){btn.disabled=false;alert(errMsg(e))}}
 function duelNew(squad,to){
  const b=screen('⚔️ Nuovo duello',()=>go(board,squad,'week'),`<div class="card" style="text-align:center"><div style="font-size:54px">${esc(to.avatar)}</div><h3>Sfidi ${esc(to.nick)}!</h3>
@@ -190,13 +196,13 @@ function duelNew(squad,to){
  b.querySelectorAll('[data-t]').forEach(x=>x.onclick=async()=>{if(b.dataset.busy)return;b.dataset.busy=1;SFX.tap();
   try{const th=THEMES[+x.dataset.t];await loadTh(th);
    const d=await rpc('create_duel',auth({p_squad:squad,p_to:to.id,p_theme:+x.dataset.t}));
-   go(quiz,duelCfg(th,d.seed,{type:'duel',id:d.id,vs:to.nick}))}
+   const c=duelCfg(th,d.seed,{type:'duel',id:d.id,vs:to.nick});go(gameFor(c),c)}
   catch(e){delete b.dataset.busy;b.querySelector('#sferr').innerHTML=errBox(errMsg(e))}})}
 
 async function startWeekly(btn){
  btn.disabled=true;
  try{const a=await rpc('start_weekly',auth());const th=themeOf(a.week);await loadTh(th);
-  go(quiz,Object.assign({diff:'medio',n:NQ,tries:1,seed:hashStr('zaino|'+a.week),challenge:{type:'weekly',attempt:a.attempt,week:a.week}},th.cfg))}
+  const c=Object.assign({diff:'medio',n:NQ,tries:1,seed:hashStr('zaino|'+a.week),challenge:{type:'weekly',attempt:a.attempt,week:a.week}},th.cfg);go(gameFor(c),c)}
  catch(e){btn.disabled=false;alert(errMsg(e))}}
 
 /* ---------- squadre ---------- */

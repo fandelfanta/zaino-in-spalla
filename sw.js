@@ -1,6 +1,6 @@
 // Prima prova la rete (cosÃ¬ gli aggiornamenti arrivano), senza rete usa la copia salvata.
 // Le chiamate a Supabase (altro dominio) non passano di qui: le classifiche sono sempre fresche.
-const CACHE = 'zaino-in-spalla-v29';
+const CACHE = 'zaino-in-spalla-v30';
 const FILES = ['./', './index.html', './sfide.js', './mondo.js', './fisica.js', './rilievo.jpg', './fisica_eu.js', './rilievo_eu.jpg', './fisica_mo.js', './inglese.js', './storia.js', './storia_mappa.js', './italiano.js', './scienze.js', './rilievo_mo.jpg', './manifest.webmanifest', './icona-zaino-192.png', './icona-zaino-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil(
