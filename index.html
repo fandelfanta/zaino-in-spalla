@@ -337,6 +337,63 @@ grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto auto;grid-t
  .home .world.sfide .wico{font-size:40px}.home .world.sfide b{font-size:24px}
  .home .hrow .btn{font-size:16px;padding:10px 14px}
 }
+
+/* ---- materie e inglese ---- */
+.mats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mat{border:0;border-radius:16px;padding:10px 6px;background:rgba(255,255,255,.7);font-weight:900;font-size:19px;color:var(--ink);box-shadow:0 4px 0 rgba(30,80,140,.15);display:flex;align-items:center;justify-content:center;gap:6px;position:relative;white-space:nowrap}
+.mat img{width:28px;border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.1)}
+.mat.on{background:#fff;box-shadow:0 4px 0 #d9a91d,inset 0 0 0 3px var(--yellow)}
+.mat.soon{opacity:.65}.mat small{font-size:11px;position:absolute;top:-7px;right:6px;background:var(--orange);color:#fff;border-radius:99px;padding:1px 7px}
+.mat.shake{animation:shk .4s}
+.worlds.conts.en{grid-template-columns:repeat(2,1fr)}
+@media (orientation:landscape) and (min-width:760px){.opts.pics{grid-template-columns:1fr 1fr}}
+.worlds.conts.en .world b{font-size:24px}
+.world.off{filter:grayscale(.85);opacity:.7}
+.mapbox.en{background:linear-gradient(160deg,#fff8e6,#ffe7c2)}
+.mapbox.en .mapctl{display:none}
+.enstage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px;text-align:center}
+.bigpic{font-size:min(26vh,34vw,170px);line-height:1.1;filter:drop-shadow(0 6px 0 rgba(0,0,0,.08))}
+.bigpic.txt{font-weight:900;color:var(--blue2);font-size:min(16vh,26vw,110px);filter:none}
+.swatch{display:block;width:min(24vh,36vw,160px);height:min(24vh,36vw,160px);border-radius:30px;border:5px solid #fff;box-shadow:0 6px 0 rgba(0,0,0,.1),0 0 0 1px rgba(0,0,0,.08)}
+.bigword{font-size:clamp(30px,6vw,58px);font-weight:900;color:var(--ink);line-height:1.1}
+.bigword.it{color:#2a8a4a}
+.subword{font-size:20px;font-weight:800;color:var(--soft)}
+.spk{border:0;background:#fff;border-radius:999px;padding:10px 20px;font-size:22px;font-weight:900;box-shadow:0 5px 0 #c9d6e6}
+.spk:active{transform:translateY(3px);box-shadow:0 2px 0 #c9d6e6}
+.spk.big{font-size:min(14vh,72px);padding:14px 36px}
+.spkrow{display:flex;gap:10px;justify-content:center;align-items:center}
+.opts.pics .opt{font-size:44px;line-height:1.1;padding:8px}
+.opt .sw{display:inline-block;width:44px;height:44px;border-radius:12px;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.15);vertical-align:middle}
+.opt .nm{font-size:30px;font-weight:900;color:var(--blue2)}
+.slots{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+.slot{width:38px;height:48px;border-radius:10px;background:#fff;box-shadow:inset 0 -4px 0 #d3dfec;display:grid;place-items:center;font-size:27px;font-weight:900;color:var(--ink)}
+.slots.sm .slot{width:28px;height:40px;font-size:21px}
+.slot.gap{background:none;box-shadow:none;width:14px}
+.slot.fix{background:none;box-shadow:none;width:14px}
+.slot.on{background:#dff7e6;color:#1f9f5b}.slot.miss{background:#ffe3e8;color:#d8394f}
+.tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.tile{border:0;width:50px;height:54px;border-radius:14px;background:var(--yellow);box-shadow:0 4px 0 #d9a91d;font-size:27px;font-weight:900;color:var(--ink)}
+.tile:active{transform:translateY(3px);box-shadow:0 1px 0 #d9a91d}
+.tile.used{visibility:hidden}
+.tile.bad{animation:shk .35s;background:#ff9aa6;box-shadow:0 4px 0 #d8394f}
+.tile.hint{animation:hintp .7s ease-in-out infinite}@keyframes hintp{50%{background:#9be7b7;box-shadow:0 4px 0 #2fa14a}}
+.spbox{display:grid;gap:12px;background:#fff;border-radius:var(--r);padding:12px;box-shadow:0 5px 0 rgba(30,80,140,.15)}
+.learn .lp{font-size:40px;line-height:1;flex:0 0 auto}.learn .lp .sw{width:40px;height:40px}
+.learn .say{border:0;background:#eef4fb;border-radius:99px;padding:2px 10px;font-size:18px;margin-left:6px;vertical-align:middle}
+.wcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.wcard{border:0;background:#fff;border-radius:18px;padding:10px 8px;box-shadow:0 4px 0 #d3dfec;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.wcard:active,.wcard.tap{transform:translateY(3px);box-shadow:0 1px 0 #d3dfec;background:#fff8dc}
+.wcard .p{font-size:46px;height:58px;display:grid;place-items:center;line-height:1}
+.wcard .p .sw{width:46px;height:46px}.wcard .p .txt{font-size:32px;font-weight:900;color:var(--blue2)}
+.wcard b{font-size:20px;font-weight:900}.wcard small{color:var(--soft);font-weight:700;font-size:14px}
+.lvh{margin:16px 0 8px;font-size:20px}
+.ennote{background:#fff3cd;border-radius:14px;padding:8px 12px;font-weight:800;font-size:14px;text-align:center}
+@media (max-width:520px){.mat{font-size:15px;padding:8px 4px;gap:4px}.mat img{width:22px}.home .worlds.conts.en .world b{font-size:17px}.home .worlds.conts.en .wico{font-size:34px}
+ .chips.th .chip{font-size:14px;padding:8px 10px}.tile{width:44px;height:50px;font-size:24px}.opts.pics .opt{font-size:38px}}
+@media (orientation:landscape) and (min-width:700px) and (max-height:900px){
+ .home .wrap{grid-template-areas:"hero title" "rank conts" "mats conts" "worlds conts" "sfide conts" "row conts"!important}
+ .home .mats{grid-area:mats}
+}
 </style>
 </head>
 <body>
@@ -595,13 +652,14 @@ function home(){
   <div class="hero">${mascot('happy',120)}<div><h1>Zaino in Spalla <span id="zbag">🎒</span></h1><button class="hello" id="hello" style="border:0">${SAVE.avatar?esc(SAVE.avatar)+' ':''}Ciao, ${esc(SAVE.name||gx('esploratrice','esploratore'))}! · 👥 cambia</button></div></div>
   <div class="rankbox"><div class="ico">${r.ico}</div><div style="flex:1"><b>${r.t}</b><div class="bar"><i style="width:0"></i></div>
    <small>${SAVE.pts} punti${r.next?' · prossimo livello a '+r.next:' · livello massimo!'}</small></div></div>
-  <div class="worlds">
+  ${matTabs()}
+  ${SAVE.mat==='en'?enHome():`<div class="worlds">
    <button class="world it" data-w="it"><span class="wico"><img src="${flagURL('IT')}" alt=""></span><b>Italia</b><small>Province e regioni</small></button>
    <button class="world eu" data-w="eu"><span class="wico">🌍</span><b>Europa</b><small>Nazioni, capitali e bandiere</small></button>
   </div>
   <h2 class="gtitle" style="margin:6px 0 -6px;text-align:center">🧭 Il giro del mondo <small style="font-size:.7em;opacity:.8">· ⭐ ${starTot()}</small></h2>
   <div class="worlds conts">${Object.keys(UNLOCK).map(k=>{const o=isOpen(k),c=CN[k]||{bg:'',ico:'🌐',short:'Mondo intero',sub:'Tutti insieme!'};
-   return `<button class="world ${k==='mo'?'mo':'ct'}${o?'':' locked'}" data-w="${k}"${c.bg?` style="background:${c.bg}"`:''}>${o?'':'<span class="lk">🔒</span>'}<span class="wico">${c.ico}</span><b>${c.short}</b><small>${o?c.sub:'Servono '+UNLOCK[k]+' ⭐'}</small></button>`}).join('')}</div>
+   return `<button class="world ${k==='mo'?'mo':'ct'}${o?'':' locked'}" data-w="${k}"${c.bg?` style="background:${c.bg}"`:''}>${o?'':'<span class="lk">🔒</span>'}<span class="wico">${c.ico}</span><b>${c.short}</b><small>${o?c.sub:'Servono '+UNLOCK[k]+' ⭐'}</small></button>`}).join('')}</div>`}
   ${window.SFIDE?SFIDE.homeCard():''}
   <div class="row hrow"><button class="btn white" id="pass">🛂 Il mio passaporto · ${stampCount()} timbri</button><button class="btn white" id="mute">${SAVE.mute?'🔇<span class="mt"> Suoni spenti</span>':'🔊<span class="mt"> Suoni accesi</span>'}</button></div>
  </div></div>`;
@@ -610,6 +668,12 @@ function home(){
   if(!isOpen(w)){SFX.ko();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');b.querySelector('small').textContent='Ti mancano '+(UNLOCK[w]-starTot())+' ⭐';return}
   SFX.tap();if(w!=='mo'&&!CN[w])return go(world,w);b.querySelector('small').textContent='⏳ Carico…';loadMondo().then(()=>go(world,w)).catch(()=>{b.querySelector('small').textContent='Non riesco a caricarlo, riprova'})});
  let zt=0,zl=0;app.querySelector('#zbag').onclick=()=>{const n=Date.now();zt=n-zl<800?zt+1:1;zl=n;if(zt>=7){zt=0;secretCode()}};
+ app.querySelectorAll('.mat').forEach(b=>b.onclick=()=>{const m=b.dataset.mat;
+  if(m==='st'){SFX.ko();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');b.querySelector('small').textContent='arriva presto!';return}
+  SFX.tap();if(SAVE.mat!==m){SAVE.mat=m;save();home()}});
+ app.querySelectorAll('.world[data-en]').forEach(b=>b.onclick=()=>{const m=b.dataset.en;
+  if(m==='ascolto'&&!voiceOK()){SFX.ko();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');b.querySelector('small').textContent='Manca la voce inglese';return}
+  SFX.tap();b.querySelector('small').textContent='⏳ Carico…';loadInglese().then(()=>go(setupEN,m)).catch(()=>{b.querySelector('small').textContent='Non riesco a caricarlo, riprova'})});
  app.querySelector('#hello').onclick=()=>{SFX.tap();go(players)};
  app.querySelector('#mute').onclick=()=>{SAVE.mute=!SAVE.mute;save();home();SFX.tap()};
  app.querySelector('#pass').onclick=()=>{SFX.tap();go(passport)};
@@ -648,7 +712,8 @@ const CN={AF:{n:'Africa',short:'Africa',ico:'🦁',art:"l'Africa",sub:'54 nazion
  SA:{n:'America del Sud',short:'Sud America',ico:'🦜',art:"il Sud America",sub:'12 nazioni',bg:'linear-gradient(150deg,#6fd67a,#2fa14a)'},
  OC:{n:'Oceania',short:'Oceania',ico:'🦘',art:"l'Oceania",sub:'14 nazioni',bg:'linear-gradient(150deg,#41d1c0,#13a08f)'}};
 const UNLOCK={SA:5,NA:10,OC:15,AF:20,AS:25,mo:30};
-function starTot(){let s=0;for(const k in SAVE.best)s+=SAVE.best[k]||0;return s}
+function starTot(){let s=0;for(const k in SAVE.best)if(!k.startsWith('en|'))s+=SAVE.best[k]||0;return s}
+function starEN(){let s=0;for(const k in SAVE.best)if(k.startsWith('en|'))s+=SAVE.best[k]||0;return s}
 const isOpen=w=>SAVE.tutto||starTot()>=(UNLOCK[w]||0);
 function secretCode(){
  const md=document.createElement('div');md.className='modal';
@@ -980,8 +1045,8 @@ function finish(G){
  </div></div>`;
  app.querySelectorAll('.stars span').forEach((s,i)=>{if(i<stars)later(()=>{s.classList.add('on');SFX.pick()},400+i*350)});
  later(()=>{if(stars>=2){SFX.win();confetti()}},400+stars*350);
- app.querySelector('#again').onclick=()=>go(cfg.mode==='puzzle'||cfg.mode==='regioni'?puzzle:cfg.mode==='fordina'?ordina:quiz,cfg);
- app.querySelector('#menu').onclick=()=>go(world,wOf(cfg));
+ app.querySelector('#again').onclick=()=>go(cfg.w==='en'?quizEN:cfg.mode==='puzzle'||cfg.mode==='regioni'?puzzle:cfg.mode==='fordina'?ordina:quiz,cfg);
+ app.querySelector('#menu').onclick=()=>cfg.w==='en'?go(setupEN,cfg.mode):go(world,wOf(cfg));
 }
 
 /* =========================================================
@@ -1193,6 +1258,162 @@ function playerForm(pid,first){
   PL.list=PL.list.filter(x=>x.pid!==pid);try{localStorage.removeItem('zaino_save_'+pid);localStorage.removeItem('zaino_online_'+pid)}catch(e){}
   if(PL.cur===pid)switchPlayer(PL.list[0].pid);else savePL();go(players)};
 }
+/* =========================================================
+   INGLESE
+   ========================================================= */
+/* voce: quella inglese del dispositivo. Lista vuota = non si sa ancora (Android la carica dopo), quindi si prova lo stesso */
+const VOX={list:[]};
+function vUpd(){try{VOX.list=speechSynthesis.getVoices()||[]}catch(e){VOX.list=[]}}
+if('speechSynthesis' in window){vUpd();try{speechSynthesis.addEventListener('voiceschanged',vUpd)}catch(e){speechSynthesis.onvoiceschanged=vUpd}}
+function enVoice(){const en=VOX.list.filter(v=>/^en([-_]|$)/i.test(v.lang||''));return en.find(v=>/GB/i.test(v.lang))||en.find(v=>/US/i.test(v.lang))||en[0]||null}
+const voiceOK=()=>('speechSynthesis' in window)&&!(VOX.list.length&&!enVoice());
+/* la voce è il contenuto del gioco: suona anche con gli effetti sonori spenti */
+function speak(t,slow){if(!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';const v=enVoice();if(v)try{u.voice=v}catch(e){}u.rate=slow?.55:.85;speechSynthesis.speak(u)}catch(e){}}
+
+const ENMODES=[{id:'impara',ico:'📖',t:'Impara le parole',d:'Tocca e ascolta',bg:'linear-gradient(150deg,#4fc7e8,#1f97c4)'},
+ {id:'parole',ico:'🖼️',t:'Parole',d:'Immagini e parole',bg:'linear-gradient(150deg,#ffb84d,#f08a24)'},
+ {id:'ascolto',ico:'👂',t:'Ascolto',d:'Senti e tocca',bg:'linear-gradient(150deg,#ff7d8f,#e0435a)'},
+ {id:'spelling',ico:'🔤',t:'Spelling',d:'Scrivi la parola',bg:'linear-gradient(150deg,#6fd67a,#2fa14a)'}];
+const ENSHORT={colori:'Colori',numeri:'Numeri',animali:'Animali',selvatici:'Animali selvatici',frutta:'Frutta e verdura',cibo:'Cibo',famiglia:'Famiglia',corpo:'Corpo',
+ vestiti:'Vestiti',casa:'Casa',scuola:'Scuola',sport:'Sport e giochi',meteo:'Meteo',calendario:'Giorni e mesi',lavori:'Lavori',citta:'Città',trasporti:'Trasporti',
+ natura:'Natura',emozioni:'Emozioni',aggettivi:'Aggettivi',verbi:'Verbi',feste:'Feste e musica',tecnologia:'Tecnologia'};
+const DESC_EN={parole:{facile:'parole facili, 3 risposte',medio:'più parole, anche al contrario',difficile:'tutte le parole, 6 risposte, a tempo'},
+ ascolto:{facile:'parole facili con le immagini',medio:'più parole, 4 risposte',difficile:'tutte, anche scritte, a tempo'},
+ spelling:{facile:'parole corte e facili',medio:'parole fino a 8 lettere',difficile:'tutte, con lettere in più, a tempo'}};
+const matTabs=()=>`<div class="mats"><button class="mat${SAVE.mat!=='en'?' on':''}" data-mat="geo">🌍 Geografia</button><button class="mat soon" data-mat="st">🏛️ Storia<small>presto</small></button><button class="mat${SAVE.mat==='en'?' on':''}" data-mat="en"><img src="${flagURL('GB')}" alt=""> Inglese</button></div>`;
+function enHome(){const ok=voiceOK();
+ return `<h2 class="gtitle" style="margin:6px 0 -6px;text-align:center"><img src="${flagURL('GB')}" alt="" style="height:.8em;border-radius:4px;vertical-align:-1px"> Impara l'inglese <small style="font-size:.7em;opacity:.8">· ⭐ ${starEN()}</small></h2>
+ <div class="worlds conts en">${ENMODES.map(m=>{const off=m.id==='ascolto'&&!ok;return `<button class="world ct${off?' off':''}" data-en="${m.id}" style="background:${m.bg}"><span class="wico">${m.ico}</span><b>${m.t}</b><small>${off?'Manca la voce inglese':m.id==='impara'?m.d:m.d+' '+starsTxt(bestFor('en',m.id))}</small></button>`}).join('')}</div>`}
+
+let EN=null;
+function loadInglese(){const parse=()=>{if(EN)return;const all=[];const th=window.INGLESE.t.map(t=>{const o={id:t.id,n:t.n,s:ENSHORT[t.id]||t.n,ico:t.ico,w:[]};
+  t.w.split('\n').forEach(l=>{const p=l.split('|');if(p.length<4)return;const w={e:p[0],i:p[1],p:p[2],lv:+p[3],th:t.id,id:'w'+all.length};all.push(w);o.w.push(w)});return o});
+ const by={};all.forEach(w=>by[w.id]=w);EN={th,all,by,T:{}};th.forEach(t=>EN.T[t.id]=t)};
+ if(window.INGLESE){parse();return Promise.resolve()}
+ return new Promise((res,rej)=>{const s=document.createElement('script');s.src='inglese.js';s.onload=()=>{if(window.INGLESE){parse();res()}else rej()};s.onerror=rej;document.head.appendChild(s)})}
+
+/* immagine di una parola: emoji, colore (#rrggbb) o numero */
+function picOf(w,big){const p=w.p;if(!p)return '';if(p[0]==='#')return `<span class="${big?'swatch':'sw'}" style="background:${p}"></span>`;
+ if(/^[0-9.°]+$/.test(p))return big?`<span class="bigpic txt">${p}</span>`:`<span class="${big?'':'nm txt'}">${p}</span>`;return big?`<span class="bigpic">${p}</span>`:p}
+const ENLV={facile:1,medio:2,difficile:3};
+const nLet=w=>w.e.replace(/[^A-Za-z]/g,'').length;
+
+function setupEN(mode){
+ const M=ENMODES.find(m=>m.id===mode);let sel=mode==='impara'?null:(SAVE.enTh&&(SAVE.enTh==='Tutto'||EN.T[SAVE.enTh])?SAVE.enTh:'Tutto');
+ const top=`<div class="topnav"><button class="iconbtn" id="back">←</button><h2>${M.ico} ${M.t}</h2></div>`;
+ const list=(mode==='impara'?[]:[{id:'Tutto',s:'Tutto',ico:'🌈'}]).concat(EN.th);
+ const chips=`<div class="chips th">${list.map(t=>`<button class="chip ${t.id==='Tutto'?'big':''} ${t.id===sel?'on':''}" data-a="${t.id}">${t.ico} ${esc(t.s)}${mode==='impara'?'':bestArea('en',mode,t.id)}</button>`).join('')}</div>`;
+ if(mode==='impara'){app.innerHTML=`<div class="screen">${clouds()}<div class="wrap" style="z-index:1">${top}<div class="card"><h3>Che parole vuoi imparare?</h3>${chips}</div></div></div>`}
+ else app.innerHTML=`<div class="screen">${clouds()}<div class="wrap" style="z-index:1">${top}
+  <div class="pzgrid"><div class="card"><h3>Che parole vuoi giocare?</h3>${chips}</div>
+  <div class="card" style="text-align:center"><h3>Scegli il livello</h3><div id="dd"></div></div></div></div></div>`;
+ app.querySelector('#back').onclick=()=>go(home);
+ const draw=()=>{const dd=app.querySelector('#dd');if(!dd)return;dd.innerHTML=diffButtons('en',mode,sel,DESC_EN[mode]);
+  dd.querySelectorAll('.diff').forEach(b=>b.onclick=()=>{SFX.tap();go(quizEN,{w:'en',mode,diff:b.dataset.d,area:sel})})};
+ draw();
+ app.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{SFX.tap();if(mode==='impara')return go(imparaEN,c.dataset.a);
+  sel=c.dataset.a;SAVE.enTh=sel;save();app.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));draw()});
+}
+
+function imparaEN(id){const t=EN.T[id];const ok=voiceOK();
+ const grp=[1,2,3].map(l=>[l,t.w.filter(w=>w.lv===l)]).filter(g=>g[1].length);
+ app.innerHTML=`<div class="screen scroll">${clouds()}<div class="wrap" style="z-index:1">
+  <div class="topnav"><button class="iconbtn" id="back">←</button><h2>${t.ico} ${esc(t.n)}</h2></div>
+  ${ok?'<div class="ennote" style="background:#e3f1ff">🔊 Tocca una parola per sentirla</div>':'<div class="ennote">Su questo dispositivo manca la voce inglese: puoi leggere le parole, ma non sentirle.</div>'}
+  ${grp.map(([l,ws])=>{const d=DIFF[Object.keys(ENLV)[l-1]];return `<h2 class="lvh">${d.ico} ${d.n}</h2><div class="wcards">${ws.map(w=>`<button class="wcard" data-id="${w.id}"><span class="p">${picOf(w,false)||'💬'}</span><b>${esc(w.e)}</b><small>${esc(w.i)}</small></button>`).join('')}</div>`}).join('')}
+ </div></div>`;
+ app.querySelector('#back').onclick=()=>go(setupEN,'impara');
+ app.querySelectorAll('.wcard').forEach(b=>b.onclick=()=>{const w=EN.by[b.dataset.id];speak(w.e);b.classList.add('tap');setTimeout(()=>b.classList.remove('tap'),250)});
+}
+
+/* parole del gioco: argomento scelto, fino al livello scelto */
+function poolEN(cfg,filter){const lv=ENLV[cfg.diff];const base=cfg.area&&cfg.area!=='Tutto'&&EN.T[cfg.area]?EN.T[cfg.area].w:EN.all;
+ let p=base.filter(w=>w.lv<=lv&&(!filter||filter(w)));
+ if(p.length<8){const more=base.filter(w=>(!filter||filter(w))&&!p.includes(w)).sort((a,b)=>a.lv-b.lv);p=p.concat(more.slice(0,8-p.length))}
+ return p}
+/* risposte sbagliate: prima dallo stesso argomento e livello, mai con la stessa parola, traduzione o immagine */
+function disEN(w,no,need,show,pool){const out=[w],seen=new Set([show(w)]),E=w.e.toLowerCase();
+ const same=shuffle(pool.filter(x=>x.th===w.th)),theme=shuffle(EN.T[w.th].w),rest=shuffle(pool),all=shuffle(EN.all);
+ for(const x of same.concat(theme,rest,all)){if(out.length>=no)break;if(x===w||!need(x))continue;const v=show(x);
+  if(seen.has(v)||x.e.toLowerCase()===E||x.i===w.i||(w.p&&x.p===w.p))continue;seen.add(v);out.push(x)}
+ return shuffle(out)}
+function buildEN(cfg){const n=cfg.n||10,d=cfg.diff,no=DIFF[d].opts,md=cfg.mode;
+ let pool;
+ if(md==='spelling'){const max={facile:5,medio:8,difficile:99}[d];pool=poolEN(cfg,w=>nLet(w)<=max&&nLet(w)>=2)}
+ else if(md==='ascolto'&&d==='facile'){pool=poolEN(cfg,w=>!!w.p);if(pool.length<4)pool=poolEN(cfg)}
+ else pool=poolEN(cfg);
+ let tg=[];while(tg.length<n)tg=tg.concat(shuffle(pool));tg=tg.slice(0,n);
+ const hasP=x=>!!x.p,any=()=>true,E=x=>x.e.toLowerCase(),I=x=>x.i,Pc=x=>x.p;
+ return tg.map(w=>{let k;
+  if(md==='spelling')k='sp';
+  else if(md==='parole')k=w.p?(d==='facile'?'pe':pick(d==='medio'?['pe','pe','ep','ei']:['pe','ep','ei','ie'])):(d==='facile'?'ie':pick(['ie','ei']));
+  else k=w.p?(d==='difficile'?pick(['ap','ae']):'ap'):(d==='difficile'?pick(['ai','ae']):'ai');
+  const q={k,w,ans:w.id};
+  if(k==='pe'||k==='ie'){q.show='e';q.opts=disEN(w,no,any,E,pool)}
+  else if(k==='ep'||k==='ap'){q.show='p';q.opts=disEN(w,no,hasP,Pc,pool)}
+  else if(k==='ei'||k==='ai'){q.show='i';q.opts=disEN(w,no,any,I,pool)}
+  else if(k==='ae'){q.show='e';const f=w.e[0].toLowerCase();q.opts=disEN(w,no,any,E,pool.filter(x=>x.e[0].toLowerCase()===f).concat(pool))}
+  if(k==='sp'){const extra=d==='difficile'?3:0,abc='abcdefghijklmnopqrstuvwxyz';const ls=w.e.toLowerCase().replace(/[^a-z]/g,'').split('');
+   for(let i=0;i<extra;i++)ls.push(abc[RND()*26|0]);q.tiles=shuffle(ls)}
+  return q})}
+
+function quizEN(cfg){
+ const L=gameLayout();L.mapbox.classList.add('en');const stage=document.createElement('div');stage.className='enstage';L.mapbox.prepend(stage);
+ CUR={destroy(){try{speechSynthesis.cancel()}catch(e){}}};
+ L.quit.onclick=()=>cfg.challenge&&window.SFIDE?go(SFIDE.home):go(setupEN,cfg.mode);
+ let qs;if(cfg.seed!=null)RND=seeded(cfg.seed);try{qs=buildEN(cfg)}finally{RND=Math.random}
+ const G=newState(cfg,qs.length);G.correct=0;G.ms=0;
+ const timed=cfg.diff==='difficile',secs=cfg.mode==='spelling'?40:20,vok=voiceOK();
+ let q,t0,locked,errs;
+ const spkBtns=(big)=>vok?`<div class="spkrow"><button class="spk${big?' big':''}" id="spk">🔊</button><button class="spk" id="slow">🐢</button></div>`:'';
+ const optHTML=(x,show)=>show==='p'?(x.p[0]==='#'||/^[0-9.°]+$/.test(x.p)?picOf(x,false):x.p):esc(show==='e'?x.e:x.i);
+ function learn(w){return `<div class="learn"><span class="lp">${picOf(w,false)}</span><div>${esc(w.e)}${vok?'<button class="say">🔊</button>':''}<small>${esc(w.i)}</small></div></div>`}
+ function wireSpk(){const w=q.w;const a=stage.querySelector('#spk'),b=stage.querySelector('#slow');if(a)a.onclick=()=>speak(w.e);if(b)b.onclick=()=>speak(w.e,true)}
+ function next(){if(G.i>=G.total)return finish(G);q=qs[G.i];locked=false;errs=0;progress(G,L);L.timer.innerHTML='';const w=q.w;
+  const txt={pe:'Come si dice in inglese?',ie:'Come si dice in inglese?',ep:'Quale immagine è?',ei:'Che cosa vuol dire?',
+   ap:"Ascolta e tocca l'immagine giusta 👂",ai:'Ascolta: che cosa vuol dire? 👂',ae:'Ascolta: quale parola hai sentito? 👂',sp:'Scrivi la parola in inglese ✏️'}[q.k];
+  L.ptext.innerHTML=txt;
+  if(q.k==='pe')stage.innerHTML=picOf(w,true);
+  else if(q.k==='ie')stage.innerHTML=`<div class="bigword it">${esc(w.i)}</div>`;
+  else if(q.k==='ep'||q.k==='ei')stage.innerHTML=`<div class="bigword">${esc(w.e)}</div>${spkBtns(false)}`;
+  else if(q.k[0]==='a')stage.innerHTML=vok?spkBtns(true):`<div class="bigword">${esc(w.e)}</div>`;
+  else stage.innerHTML=(w.p?picOf(w,true):'')+(!w.p||cfg.diff==='facile'?`<div class="${w.p?'subword':'bigword it'}">${esc(w.i)}</div>`:'')+spkBtns(false);
+  wireSpk();
+  if(q.k==='sp')drawSp();
+  else{L.panel.innerHTML=`<div class="opts ${q.show==='p'?'pics':''}">${q.opts.map(x=>`<button class="opt" data-id="${x.id}">${optHTML(x,q.show)}</button>`).join('')}</div>`;
+   L.panel.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(b))}
+  if(q.k==='ep'||q.k==='ei'||q.k[0]==='a'||q.k==='sp')later(()=>speak(w.e),350);
+  t0=timed?startTimer(L,secs):performance.now()}
+ function reveal(){const w=q.w;stage.innerHTML=(w.p?picOf(w,true):'')+`<div class="bigword">${esc(w.e)}</div><div class="subword">${esc(w.i)}</div>`;
+  L.panel.insertAdjacentHTML('beforeend',learn(w));const s=L.panel.querySelector('.learn .say');if(s)s.onclick=()=>speak(w.e);later(()=>speak(w.e),150)}
+ function done(ok){locked=true;G.i++;G.ms+=Math.round(performance.now()-t0);if(ok&&!errs)G.correct++;progress(G,L);L.timer.innerHTML='';
+  const b=document.createElement('button');b.className='btn green avanti';b.textContent=G.i>=G.total?'Vedi il risultato 🏆':'Avanti ▶';b.onclick=()=>{SFX.tap();next()};L.panel.appendChild(b)}
+ function answer(b){if(locked)return;const id=b.dataset.id;
+  if(id===q.ans){b.classList.add('good');award(G,L,0,timed?timeBonus(t0,secs):0);L.panel.querySelectorAll('.opt').forEach(x=>{if(x!==b)x.classList.add('dim')});reveal();done(true)}
+  else{b.classList.add('bad');SFX.ko();miss(G,L,`${q.w.e} = ${q.w.i}`);L.say(pick(MSG_SHOW),'sad');
+   L.panel.querySelectorAll('.opt').forEach(x=>{if(x.dataset.id===q.ans)x.classList.add('good');else if(x!==b)x.classList.add('dim')});reveal();done(false)}}
+ /* spelling: le lettere si toccano in ordine; una lettera ripetuta va bene da qualunque tessera */
+ let pos;
+ function drawSp(){const w=q.w,chars=[...w.e];pos=chars.findIndex(c=>/[a-z]/i.test(c));
+  L.panel.innerHTML=`<div class="spbox"><div class="slots${chars.length>9?' sm':''}">${chars.map((c,i)=>/[a-z]/i.test(c)?`<span class="slot" data-i="${i}"></span>`:c===' '?'<span class="slot gap"></span>':`<span class="slot fix">${esc(c)}</span>`).join('')}</div>
+   <div class="tiles">${q.tiles.map((c,i)=>`<button class="tile" data-c="${c}" data-t="${i}">${c}</button>`).join('')}</div></div>`;
+  L.panel.querySelectorAll('.tile').forEach(t=>t.onclick=()=>tapTile(t))}
+ function tapTile(t){if(locked||t.classList.contains('used'))return;const w=q.w,chars=[...w.e],need=chars[pos].toLowerCase();
+  if(t.dataset.c===need){SFX.tap();t.classList.add('used');L.panel.querySelectorAll('.tile.hint').forEach(x=>x.classList.remove('hint'));
+   const sl=L.panel.querySelector(`.slot[data-i="${pos}"]`);sl.textContent=chars[pos];sl.classList.add('on');
+   do pos++;while(pos<chars.length&&!/[a-z]/i.test(chars[pos]));
+   if(pos>=chars.length){award(G,L,Math.min(errs,2),timed?timeBonus(t0,secs*1):0);reveal();done(true)}
+   return}
+  errs++;SFX.ko();t.classList.remove('bad');void t.offsetWidth;t.classList.add('bad');
+  const maxE={facile:5,medio:4,difficile:3}[cfg.diff];
+  if(errs>=maxE){miss(G,L,`${w.e} = ${w.i}`);L.say(pick(MSG_SHOW),'sad');
+   L.panel.querySelectorAll('.slot[data-i]').forEach(s=>{if(!s.textContent){s.textContent=chars[+s.dataset.i];s.classList.add('miss')}});
+   L.panel.querySelectorAll('.tile').forEach(x=>x.disabled=true);reveal();done(false);return}
+  L.say(pick(MSG_KO),'sad');
+  if(errs>=2&&cfg.diff!=='difficile'){const h=[...L.panel.querySelectorAll('.tile:not(.used)')].find(x=>x.dataset.c===need);if(h)h.classList.add('hint')}}
+ later(next,250);
+}
+
 function passport(){
  if(!window.MONDO){app.innerHTML=`<div class="screen">${clouds()}<div class="wrap" style="z-index:1"><div class="card" style="text-align:center">⏳ Apro il passaporto…</div></div></div>`;
   loadMondo().then(()=>go(passport)).catch(()=>{window.MONDO={c:[],w:1,h:1,bg:''};go(passport)});return}
