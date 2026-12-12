@@ -426,6 +426,7 @@ grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto auto;grid-t
 .mats{grid-template-columns:repeat(auto-fit,minmax(62px,1fr))!important}
 .mat{flex-direction:column;gap:2px!important;padding:7px 4px!important;font-size:15px!important}
 .mat .mi{font-size:24px;line-height:1.1}.mat .mi img{width:28px;vertical-align:middle}
+@media (max-width:620px){.mats{grid-template-columns:repeat(3,1fr)!important}.mat{flex-direction:row!important;gap:5px!important;padding:6px 4px!important}}
 @media (max-width:520px){.mat{font-size:12.5px!important}.mat .mi{font-size:20px}.mat .mi img{width:22px}}
 /* ---- matematica ---- */
 .mapbox.ma{background:linear-gradient(160deg,#f3fff0,#dff5e8)}
@@ -468,6 +469,12 @@ grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto auto;grid-t
 .sent .sw.good{background:#7fd68e;color:#fff}.sent .sw.bad{background:#ff8f9c;color:#fff}.sent .sw.miss{background:#fff;outline:3px dashed #2fc46a}
 .gap{color:var(--orange);font-weight:900}
 .qn div.on{background:#e6f9ea}.qn div.gold{background:#fff1b8;box-shadow:0 3px 0 #e9d27c}
+
+/* ---- scienze ---- */
+.mapbox.scm{background:linear-gradient(160deg,#effff4,#d8f3ff)}
+.dia{height:min(100%,62vh);max-width:100%;width:auto}.dia.wide{width:min(96%,720px);height:auto}
+.dia .org{cursor:pointer;transition:filter .15s}.dia .org.good{filter:drop-shadow(0 0 6px #2fc46a) brightness(1.1)}.dia .org.bad{filter:drop-shadow(0 0 6px #e0435a) grayscale(.4)}
+.dia .orgname{font-size:15px;font-weight:900;fill:#22304f;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:4px}
 </style>
 </head>
 <body>
@@ -522,9 +529,10 @@ const RANKS_EN=[[0,'🐣',['Little learner','Little learner']],[150,'🔤',['Wor
 const RANKS_T=[[0,'🌱',['In partenza','In partenza']],[300,'🎒',['Zaino in spalla','Zaino in spalla']],[1000,'🧭',['Viaggiatrice','Viaggiatore']],[2500,'🗺️',['Grande viaggiatrice','Grande viaggiatore']],[5000,'🏆',['Campionessa dello zaino','Campione dello zaino']],[10000,'👑',['Regina dello zaino','Re dello zaino']]];
 const RANKS_MA=[[0,'🐣',['Contadita','Contadita']],[150,'➕',['Calcolatrice','Calcolatore']],[500,'✖️',['Maga delle tabelline','Mago delle tabelline']],[1200,'📐',['Geometra','Geometra']],[2500,'🧮',['Matematica','Matematico']],[5000,'👑',['Regina dei numeri','Re dei numeri']]];
 const RANKS_IT=[[0,'🐣',['Prime parole','Prime parole']],[150,'✏️',['Piccola scrittrice','Piccolo scrittore']],[500,'📖',['Lettrice','Lettore']],[1200,'🏷️',['Esperta di grammatica','Esperto di grammatica']],[2500,'🖋️',['Poetessa','Poeta']],[5000,'👑',['Regina delle parole','Re delle parole']]];
-const RK={geo:RANKS,st:RANKS_ST,en:RANKS_EN,ma:RANKS_MA,it:RANKS_IT},MATN={geo:'geografia',st:'storia',en:'inglese',ma:'matematica',it:'italiano'};
+const RANKS_SC=[[0,'🔍',['Curiosa','Curioso']],[150,'🌱',['Giardiniera','Giardiniere']],[500,'🐸',['Naturalista','Naturalista']],[1200,'🧪',['Chimica','Chimico']],[2500,'🔭',['Astronoma','Astronomo']],[5000,'👑',['Regina della scienza','Re della scienza']]];
+const RK={geo:RANKS,st:RANKS_ST,en:RANKS_EN,ma:RANKS_MA,it:RANKS_IT,sc:RANKS_SC},MATN={geo:'geografia',st:'storia',en:'inglese',ma:'matematica',it:'italiano',sc:'scienze'};
 /* punti: SAVE.pts è il totale, SAVE.ptsM quelli di ogni materia */
-const matOf=cfg=>cfg.w==='it'?'it':cfg.w==='ma'?'ma':cfg.w==='en'?'en':cfg.w==='st'||cfg.w==='stm'?'st':'geo';
+const matOf=cfg=>cfg.w==='sc'?'sc':cfg.w==='it'?'it':cfg.w==='ma'?'ma':cfg.w==='en'?'en':cfg.w==='st'||cfg.w==='stm'?'st':'geo';
 function addPts(G){const m=matOf(G.cfg);SAVE.ptsM[m]=(SAVE.ptsM[m]||0)+G.score;SAVE.pts+=G.score}
 function rank(p,T){T=T||RANKS;let i=0;while(i+1<T.length&&p>=T[i+1][0])i++;const r=T[i],n=T[i+1];
  return{ico:r[1],t:gx(...r[2]),next:n?n[0]:null,pct:n?Math.round((p-r[0])/(n[0]-r[0])*100):100}}
@@ -604,6 +612,20 @@ function mascot(mood,size,who){const happy=mood!=='sad';who=who||MASC;const u=wh
   ${happy?'<circle cx="31" cy="76" r="5.5" fill="#ff8fb0" opacity=".5"/><circle cx="89" cy="76" r="5.5" fill="#ff8fb0" opacity=".5"/>':''}
   <g transform="rotate(-9 60 32)"><ellipse cx="60" cy="36" rx="27" ry="6" fill="#22232b"/><path d="M40 36c0-22 40-22 40 0z" fill="#30323e"/>
   <rect x="40" y="29" width="40" height="5.5" fill="#c62f3a"/></g>`}
+ else if(who==='sc'){ // rana con il camice e gli occhialoni
+  b=`<ellipse cx="60" cy="114" rx="30" ry="4.5" fill="rgba(0,60,20,.16)"/>
+  <ellipse cx="44" cy="110" rx="10" ry="5" fill="#5cbf4a"/><ellipse cx="76" cy="110" rx="10" ry="5" fill="#5cbf4a"/>
+  <path d="M28 110c0-26 13-42 32-42s32 16 32 42z" fill="#fff" stroke="#c9d6e6" stroke-width="2.5"/>
+  <path d="M60 70l-11 18 11 22 11-22z" fill="#5cbf4a"/><path d="M60 70l-11 18M60 70l11 18" stroke="#c9d6e6" stroke-width="2.5"/>
+  <rect x="68" y="92" width="12" height="10" rx="2" fill="none" stroke="#c9d6e6" stroke-width="2"/><path d="M71 92v-6" stroke="#1f6fc2" stroke-width="2.5"/><path d="M76 92v-5" stroke="#e0435a" stroke-width="2.5"/>
+  <ellipse cx="28" cy="96" rx="7" ry="6" fill="#7ed36b" stroke="#4fa83f" stroke-width="2"/><ellipse cx="92" cy="96" rx="7" ry="6" fill="#7ed36b" stroke="#4fa83f" stroke-width="2"/>
+  <ellipse cx="60" cy="56" rx="36" ry="24" fill="#7ed36b" stroke="#4fa83f" stroke-width="2.5"/>
+  <circle cx="42" cy="34" r="15" fill="#7ed36b" stroke="#4fa83f" stroke-width="2.5"/><circle cx="78" cy="34" r="15" fill="#7ed36b" stroke="#4fa83f" stroke-width="2.5"/>
+  ${eyes(42,78,34,9,5)}
+  ${sad(42,78,34,9,'#7ed36b')}
+  <circle cx="42" cy="34" r="12.5" fill="none" stroke="#5b6b7a" stroke-width="3"/><circle cx="78" cy="34" r="12.5" fill="none" stroke="#5b6b7a" stroke-width="3"/><path d="M54.5 34h11" stroke="#5b6b7a" stroke-width="3"/>
+  <circle cx="40" cy="60" r="5" fill="#ff8fb0" opacity=".55"/><circle cx="80" cy="60" r="5" fill="#ff8fb0" opacity=".55"/>
+  ${happy?'<path d="M40 60q20 16 40 0" fill="#c2334c" stroke="#2f6b2a" stroke-width="2.8" stroke-linecap="round"/>':'<path d="M46 66q14-8 28 0" fill="none" stroke="#2f6b2a" stroke-width="2.8" stroke-linecap="round"/>'}`}
  else if(who==='it'){ // gatto con il libro
   b=`<ellipse cx="60" cy="114" rx="30" ry="4.5" fill="rgba(90,40,0,.15)"/>
   <path d="M84 100c14 2 22-8 18-20" fill="none" stroke="#e08a35" stroke-width="7" stroke-linecap="round"/>
@@ -821,14 +843,14 @@ new MutationObserver(fitLater).observe(app,{childList:true,subtree:true});addEve
 function clouds(){return '<div class="clouds"><i></i><i></i><i></i></div>'}
 
 function home(){
- MASC=['en','st','ma','it'].includes(SAVE.mat)?SAVE.mat:'geo';const r=rankM(MASC),T=rankT(),pm=SAVE.ptsM[MASC]||0;
+ MASC=['en','st','ma','it','sc'].includes(SAVE.mat)?SAVE.mat:'geo';const r=rankM(MASC),T=rankT(),pm=SAVE.ptsM[MASC]||0;
  app.innerHTML=`<div class="screen home">${clouds()}<div class="wrap">
   <div class="hero">${mascot('happy',120)}<div><h1>Zaino in Spalla <span id="zbag">🎒</span></h1><button class="hello" id="hello" style="border:0">${SAVE.avatar?esc(SAVE.avatar)+' ':''}Ciao, ${esc(SAVE.name||gx('esploratrice','esploratore'))}! · 👥 cambia</button></div></div>
   <div class="rankbox"><div class="ico">${r.ico}</div><div style="flex:1"><b>${r.t}</b><div class="bar"><i style="width:0"></i></div>
    <small>${pm} punti di ${MATN[MASC]}${r.next?' · prossimo livello a '+r.next:' · livello massimo!'}</small>
    <small class="tot">🎒 In tutto: ${T.ico} <b>${T.t}</b> · ${SAVE.pts} punti</small></div></div>
   ${matTabs()}
-  ${SAVE.mat==='en'?enHome():SAVE.mat==='st'?stHome():SAVE.mat==='ma'?maHome():SAVE.mat==='it'?itHome():`<div class="worlds">
+  ${SAVE.mat==='en'?enHome():SAVE.mat==='st'?stHome():SAVE.mat==='ma'?maHome():SAVE.mat==='it'?itHome():SAVE.mat==='sc'?scHome():`<div class="worlds">
    <button class="world it" data-w="it"><span class="wico"><img src="${flagURL('IT')}" alt=""></span><b>Italia</b><small>Province e regioni</small></button>
    <button class="world eu" data-w="eu"><span class="wico">🌍</span><b>Europa</b><small>Nazioni, capitali e bandiere</small></button>
   </div>
@@ -849,6 +871,7 @@ function home(){
   if(m==='ascolto'&&!voiceOK()){SFX.ko();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');b.querySelector('small').textContent='Manca la voce inglese';return}
   SFX.tap();b.querySelector('small').textContent='⏳ Carico…';loadInglese().then(()=>go(setupEN,m)).catch(()=>{b.querySelector('small').textContent='Non riesco a caricarlo, riprova'})});
  app.querySelectorAll('.world[data-ma]').forEach(b=>b.onclick=()=>{SFX.tap();go(setupMA,b.dataset.ma)});
+ app.querySelectorAll('.world[data-sc]').forEach(b=>b.onclick=()=>{SFX.tap();b.querySelector('small').textContent='⏳ Carico…';loadScienze().then(()=>go(setupSC,b.dataset.sc)).catch(()=>{b.querySelector('small').textContent='Non riesco a caricarlo, riprova'})});
  app.querySelectorAll('.world[data-it]').forEach(b=>b.onclick=()=>{SFX.tap();b.querySelector('small').textContent='⏳ Carico…';loadItaliano().then(()=>go(setupIT,b.dataset.it)).catch(()=>{b.querySelector('small').textContent='Non riesco a caricarlo, riprova'})});
  app.querySelectorAll('.world[data-st]').forEach(b=>b.onclick=()=>{const m=b.dataset.st;
   SFX.tap();b.querySelector('small').textContent='⏳ Carico…';loadStoria().then(()=>m==='mappa'?loadSTM():0).then(()=>go(setupST,m)).catch(()=>{b.querySelector('small').textContent='Non riesco a caricarlo, riprova'})});
@@ -856,6 +879,7 @@ function home(){
  app.querySelector('#mute').onclick=()=>{SAVE.mute=!SAVE.mute;save();home();SFX.tap()};
  app.querySelector('#pass').onclick=()=>{SFX.tap();const b=app.querySelector('#pass');
   if(SAVE.mat==='ma')return go(quaderno);
+  if(SAVE.mat==='sc')return loadScienze().then(()=>go(taccuino)).catch(()=>{b.textContent='Non riesco a caricarlo, riprova'});
   if(SAVE.mat==='it')return loadItaliano().then(()=>go(libroIT)).catch(()=>{b.textContent='Non riesco a caricarlo, riprova'});
   if(SAVE.mat==='en')return loadInglese().then(()=>go(dizionario)).catch(()=>{b.textContent='Non riesco a caricarlo, riprova'});
   if(SAVE.mat==='st')return loadStoria().then(loadSTMAP).then(()=>go(album)).catch(()=>{b.textContent='Non riesco a caricarlo, riprova'});
@@ -895,7 +919,7 @@ const CN={AF:{n:'Africa',short:'Africa',ico:'🦁',art:"l'Africa",sub:'54 nazion
  SA:{n:'America del Sud',short:'Sud America',ico:'🦜',art:"il Sud America",sub:'12 nazioni',bg:'linear-gradient(150deg,#6fd67a,#2fa14a)'},
  OC:{n:'Oceania',short:'Oceania',ico:'🦘',art:"l'Oceania",sub:'14 nazioni',bg:'linear-gradient(150deg,#41d1c0,#13a08f)'}};
 const UNLOCK={SA:5,NA:10,OC:15,AF:20,AS:25,mo:30};
-function starTot(){let s=0;for(const k in SAVE.best)if(!k.startsWith('en|')&&!k.startsWith('ma|')&&!k.startsWith('it|')&&!/^stm?\|/.test(k))s+=SAVE.best[k]||0;return s}
+function starTot(){let s=0;for(const k in SAVE.best)if(!k.startsWith('en|')&&!k.startsWith('ma|')&&!k.startsWith('it|')&&!k.startsWith('sc|')&&!/^stm?\|/.test(k))s+=SAVE.best[k]||0;return s}
 function starST(){let s=0;for(const k in SAVE.best)if(/^stm?\|/.test(k))s+=SAVE.best[k]||0;return s}
 function starEN(){let s=0;for(const k in SAVE.best)if(k.startsWith('en|'))s+=SAVE.best[k]||0;return s}
 const isOpen=w=>SAVE.tutto||starTot()>=(UNLOCK[w]||0);
@@ -1233,8 +1257,8 @@ function finish(G){
  </div></div>`;
  app.querySelectorAll('.stars span').forEach((s,i)=>{if(i<stars)later(()=>{s.classList.add('on');SFX.pick()},400+i*350)});
  later(()=>{if(stars>=2){SFX.win();confetti()}},400+stars*350);
- app.querySelector('#again').onclick=()=>go(cfg.w==='it'?quizIT:cfg.w==='ma'?quizMA:cfg.w==='st'?quizST:cfg.w==='en'?quizEN:cfg.mode==='puzzle'||cfg.mode==='regioni'?puzzle:cfg.mode==='fordina'?ordina:quiz,cfg);
- app.querySelector('#menu').onclick=()=>cfg.w==='it'?go(setupIT,cfg.mode):cfg.w==='ma'?go(setupMA,cfg.mode):cfg.w==='st'||cfg.w==='stm'?go(setupST,cfg.mode):cfg.w==='en'?go(setupEN,cfg.mode):go(world,wOf(cfg));
+ app.querySelector('#again').onclick=()=>go(cfg.w==='sc'?quizSC:cfg.w==='it'?quizIT:cfg.w==='ma'?quizMA:cfg.w==='st'?quizST:cfg.w==='en'?quizEN:cfg.mode==='puzzle'||cfg.mode==='regioni'?puzzle:cfg.mode==='fordina'?ordina:quiz,cfg);
+ app.querySelector('#menu').onclick=()=>cfg.w==='sc'?go(setupSC,cfg.mode):cfg.w==='it'?go(setupIT,cfg.mode):cfg.w==='ma'?go(setupMA,cfg.mode):cfg.w==='st'||cfg.w==='stm'?go(setupST,cfg.mode):cfg.w==='en'?go(setupEN,cfg.mode):go(world,wOf(cfg));
 }
 
 /* =========================================================
@@ -1468,7 +1492,7 @@ const ENSHORT={colori:'Colori',numeri:'Numeri',animali:'Animali',selvatici:'Anim
 const DESC_EN={parole:{facile:'parole facili, 3 risposte',medio:'più parole, anche al contrario',difficile:'tutte le parole, 6 risposte, a tempo'},
  ascolto:{facile:'parole facili con le immagini',medio:'più parole, 4 risposte',difficile:'tutte, anche scritte, a tempo'},
  spelling:{facile:'parole corte e facili',medio:'parole fino a 8 lettere',difficile:'tutte, con lettere in più, a tempo'}};
-const MATS=[['geo','🌍','Geografia'],['st','🏛️','Storia'],['it','📝','Italiano'],['en','GB','Inglese'],['ma','🔢','Matematica']];
+const MATS=[['geo','🌍','Geografia'],['st','🏛️','Storia'],['it','📝','Italiano'],['en','GB','Inglese'],['ma','🔢','Matematica'],['sc','🔬','Scienze']];
 const matTabs=()=>`<div class="mats">${MATS.map(([id,ic,n])=>`<button class="mat${(SAVE.mat||'geo')===id||(id==='geo'&&!MATS.some(m=>m[0]===SAVE.mat))?' on':''}" data-mat="${id}"><span class="mi">${ic==='GB'?`<img src="${flagURL('GB')}" alt="">`:ic}</span>${n}</button>`).join('')}</div>`;
 function enHome(){const ok=voiceOK();
  return `<h2 class="gtitle" style="margin:6px 0 -6px;text-align:center"><img src="${flagURL('GB')}" alt="" style="height:.8em;border-radius:4px;vertical-align:-1px"> Impara l'inglese <small style="font-size:.7em;opacity:.8">· ⭐ ${starEN()}</small></h2>
@@ -1791,7 +1815,8 @@ const enKey=w=>w.e+'|'+w.th;
 function stampEN(w,k){const o=SAVE.enw=SAVE.enw||{},key=enKey(w);(o[key]=o[key]||{})[k]=1}
 function stampST(id,k){const o=SAVE.stc=SAVE.stc||{};(o[id]=o[id]||{})[k]=1}
 const cnt=o=>{let n=0;for(const k in o||{})n+=Object.keys(o[k]).length;return n};
-function passBtn(){if(SAVE.mat==='it'){const o=SAVE.itc||{};let n=0;for(const k in o)n+=o[k];return `<button class="btn white" id="pass">📚 Il mio libro · ${n} risposte giuste</button>`}
+function passBtn(){if(SAVE.mat==='sc')return `<button class="btn white" id="pass">🔬 Il mio taccuino · ${Object.keys((SAVE.scc||{}).a||{}).length} animali</button>`;
+ if(SAVE.mat==='it'){const o=SAVE.itc||{};let n=0;for(const k in o)n+=o[k];return `<button class="btn white" id="pass">📚 Il mio libro · ${n} risposte giuste</button>`}
  if(SAVE.mat==='ma')return `<button class="btn white" id="pass">📓 Il mio quaderno · ${Object.keys((SAVE.mac||{}).f||{}).length} tabelline</button>`;
  if(SAVE.mat==='en')return `<button class="btn white" id="pass">📒 Il mio dizionario · ${cnt(SAVE.enw)} timbri</button>`;
  if(SAVE.mat==='st')return `<button class="btn white" id="pass">📜 Il mio album · ${cnt(SAVE.stc)} timbri</button>`;
@@ -2216,6 +2241,133 @@ function libroIT(){const o=SAVE.itc||{};const badge=(ico,n,v)=>`<div class="${v>
   <div class="card"><h3>🏷️ Le parti del discorso</h3><div class="qn">${Object.keys(POS).map(k=>badge('🏷️',POS[k],o['p:'+k])).join('')}</div></div>
   <div class="card"><h3>🧩 Analisi logica</h3><div class="qn">${Object.keys(LOG).concat(['pred','esp']).map(k=>badge('🧩',LOG[k]||EL[k],o['l:'+k])).join('')}</div></div>
   <div class="card"><h3>✏️ Gli altri giochi</h3><div class="qn">${badge('⏱️','verbi',o.verbi)}${badge('✏️','ortografia',o.ort)}${badge('🔤','parole',o.par)}</div></div>
+ </div></div>`;
+ app.querySelector('#back').onclick=()=>go(home)}
+
+/* =========================================================
+   SCIENZE
+   ========================================================= */
+const SCMODES=[{id:'corpo',ico:'🫀',t:'Il corpo umano',d:'Organi e apparati',bg:'linear-gradient(150deg,#ff7d8f,#e0435a)'},
+ {id:'animali',ico:'🐾',t:'Gli animali',d:'Gruppi e abitudini',bg:'linear-gradient(150deg,#ffb84d,#f08a24)'},
+ {id:'piante',ico:'🌱',t:'Le piante',d:'Parti e fotosintesi',bg:'linear-gradient(150deg,#6fd67a,#2fa14a)'},
+ {id:'spazio',ico:'🪐',t:'Il sistema solare',d:'Sole, pianeti e Luna',bg:'linear-gradient(150deg,#7a6cf0,#4a3fc0)'},
+ {id:'materia',ico:'🧪',t:'La materia',d:'Stati e trasformazioni',bg:'linear-gradient(150deg,#4fc7e8,#1f97c4)'},
+ {id:'ambiente',ico:'🌍',t:"L'ambiente",d:'Ecosistemi e rifiuti',bg:'linear-gradient(150deg,#41d1c0,#13a08f)'}];
+const DESC_SC={facile:'le cose più importanti, 3 risposte',medio:'più domande, 4 risposte',difficile:'tutto, 6 risposte, a tempo'};
+function scHome(){
+ return `<h2 class="gtitle" style="margin:6px 0 -6px;text-align:center">🐸 Esperimenti e scoperte <small style="font-size:.7em;opacity:.8">· ⭐ ${starSC()}</small></h2>
+ <div class="worlds conts ma">${SCMODES.map(m=>`<button class="world ct" data-sc="${m.id}" style="background:${m.bg}"><span class="wico">${m.ico}</span><b>${m.t}</b><small>${m.d} ${starsTxt(bestFor('sc',m.id))}</small></button>`).join('')}</div>`}
+function starSC(){let s=0;for(const k in SAVE.best)if(k.startsWith('sc|'))s+=SAVE.best[k]||0;return s}
+let SC=null;
+function loadScienze(){const parse=()=>{if(SC)return;const S=window.SCIENZE;
+  SC={quiz:S.quiz.split('\n').map(l=>{const p=l.split('|');return{t:p[0],lv:+p[1],q:p[2],ok:p[3],ko:p[4].split(','),x:p[5]}}),
+   an:S.animali.split('\n').map(l=>{const p=l.split('|');return{e:p[0],n:p[1],c:p[2],al:p[3],r:p[4],lv:+p[5]}}),
+   gr:S.gruppi.split('\n').map(l=>{const p=l.split('|');return{g:p[0],lv:+p[1],e:p[2],n:p[3],c:p[4]}}),
+   ord:S.ordini.split('\n').map(l=>{const p=l.split('|');return{t:p[0],lv:+p[1],q:p[2],it:p[3].split('>'),x:p[4]}})}};
+ if(window.SCIENZE){parse();return Promise.resolve()}
+ return new Promise((res,rej)=>{const s=document.createElement('script');s.src='scienze.js';s.onload=()=>{if(window.SCIENZE){parse();res()}else rej()};s.onerror=rej;document.head.appendChild(s)})}
+function setupSC(mode){const M=SCMODES.find(m=>m.id===mode);
+ app.innerHTML=`<div class="screen">${clouds()}<div class="wrap" style="z-index:1"><div class="topnav"><button class="iconbtn" id="back">←</button><h2>${M.ico} ${M.t}</h2></div>
+  <div class="diffwrap"><div class="card"><h3>Scegli il livello</h3><div id="dd"></div></div></div></div></div>`;
+ app.querySelector('#back').onclick=()=>go(home);
+ const dd=app.querySelector('#dd');dd.innerHTML=diffButtons('sc',mode,'-',DESC_SC);
+ dd.querySelectorAll('.diff').forEach(b=>b.onclick=()=>{SFX.tap();go(quizSC,{w:'sc',mode,diff:b.dataset.d,area:'-'})})}
+
+/* ---- disegni da toccare ---- */
+const BODY={cervello:1,cuore:1,polmoni:1,stomaco:1,fegato:2,intestino:2,reni:2,vescica:3,trachea:3};
+function bodySVG(){return `<svg class="dia" viewBox="0 0 200 330">
+ <g fill="#ffe0c4" stroke="#e0a77a" stroke-width="3" stroke-linejoin="round">
+  <path d="M62 88q38-14 76 0l10 24 14 70q2 8-6 8l-12-60-2 70q0 8-4 12l-2 110q0 6-8 6h-10q-6 0-6-6l-4-96h-4l-4 96q0 6-6 6h-10q-8 0-8-6l-2-110q-4-4-4-12l-2-70-12 60q-8 0-6-8l14-70z"/>
+  <rect x="88" y="66" width="24" height="26" rx="8"/><circle cx="100" cy="42" r="32"/></g>
+ <g class="org" data-id="cervello"><ellipse cx="100" cy="34" rx="24" ry="17" fill="#f4a7c0" stroke="#d6789b" stroke-width="2"/><path d="M84 30q6-6 10 0t10 0 10 0M86 40q6-6 10 0t10 0 10 0" fill="none" stroke="#d6789b" stroke-width="2"/></g>
+ <g class="org" data-id="trachea"><rect x="96" y="70" width="8" height="34" rx="3" fill="#f7c6a3" stroke="#d48a5a" stroke-width="2"/></g>
+ <g class="org" data-id="polmoni"><path d="M95 104q-24-4-26 22t4 34q10 2 22-4z" fill="#ff9fb1" stroke="#d65f7a" stroke-width="2"/><path d="M105 104q24-4 26 22t-4 34q-10 2-22-4z" fill="#ff9fb1" stroke="#d65f7a" stroke-width="2"/></g>
+ <g class="org" data-id="cuore"><path d="M108 134c0-8 12-8 12 0 0 8-12 16-12 16s-12-8-12-16c0-8 12-8 12 0z" fill="#e0435a" stroke="#a82638" stroke-width="2"/></g>
+ <g class="org" data-id="fegato"><path d="M70 162q20-8 38 0-2 14-20 18-16 0-18-18z" fill="#a8553a" stroke="#7a3a24" stroke-width="2"/></g>
+ <g class="org" data-id="stomaco"><path d="M112 160q18-4 18 12t-18 18q-6-2-4-10 8-4 4-20z" fill="#ffb07a" stroke="#d27a3a" stroke-width="2"/></g>
+ <g class="org" data-id="reni"><ellipse cx="72" cy="196" rx="7" ry="11" fill="#b5465a" stroke="#7a2a3a" stroke-width="2"/><ellipse cx="128" cy="196" rx="7" ry="11" fill="#b5465a" stroke="#7a2a3a" stroke-width="2"/></g>
+ <g class="org" data-id="intestino"><path d="M82 194q18-6 36 0 6 10 0 18-18 6-36 0-6-8 0-18zM80 214q20-6 40 0 6 10 0 18-20 6-40 0-6-8 0-18z" fill="#f2b880" stroke="#c4834a" stroke-width="2"/></g>
+ <g class="org" data-id="vescica"><ellipse cx="100" cy="246" rx="11" ry="8" fill="#ffe27a" stroke="#c9a52a" stroke-width="2"/></g></svg>`}
+const PLANT={radici:1,fusto:1,foglie:1,fiore:1,frutto:2},FLOWER={petali:3,sepali:3,stami:3,pistillo:3};
+function plantSVG(){return `<svg class="dia" viewBox="0 0 220 300"><rect x="0" y="210" width="220" height="90" fill="#c69a6a"/><rect x="0" y="206" width="220" height="8" fill="#6fbf5a"/>
+ <g class="org" data-id="radici" fill="none" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"><path d="M110 212v40M110 222q-20 10-30 34M110 226q22 10 32 30M110 240q-10 12-12 30M110 238q12 14 14 30"/><rect x="70" y="212" width="80" height="70" fill="transparent" stroke="none"/></g>
+ <g class="org" data-id="fusto"><path d="M110 210V70" stroke="#3f9a3a" stroke-width="9" stroke-linecap="round"/><path d="M110 150q24-6 34-24" fill="none" stroke="#3f9a3a" stroke-width="5"/></g>
+ <g class="org" data-id="foglie" fill="#62c35a" stroke="#3f9a3a" stroke-width="2.5"><path d="M108 170q-40-26-60-6 26 20 60 6z"/><path d="M112 118q38-26 60-8-24 22-60 8z"/><path d="M108 104q-34-14-48 2 22 14 48-2z"/></g>
+ <g class="org" data-id="frutto"><circle cx="146" cy="140" r="14" fill="#e0453a" stroke="#a82b22" stroke-width="2.5"/><path d="M140 126l6 4 6-4" fill="none" stroke="#3f9a3a" stroke-width="3"/></g>
+ <g class="org" data-id="fiore">${[0,72,144,216,288].map(a=>`<ellipse cx="110" cy="44" rx="11" ry="19" fill="#ff8fc4" stroke="#d65f9a" stroke-width="2" transform="rotate(${a} 110 62)"/>`).join('')}<circle cx="110" cy="62" r="11" fill="#ffd25e" stroke="#d9a91d" stroke-width="2"/></g></svg>`}
+function flowerSVG(){return `<svg class="dia" viewBox="0 0 220 260">
+ <g class="org" data-id="petali" fill="#ff8fc4" stroke="#d65f9a" stroke-width="2.5"><path d="M108 150q-70-20-80-90 50 10 80 90z"/><path d="M112 150q70-20 80-90-50 10-80 90z"/><path d="M104 152q-50 10-70 50 50 0 70-50z"/><path d="M116 152q50 10 70 50-50 0-70-50z"/></g>
+ <g class="org" data-id="sepali" fill="#62c35a" stroke="#3f9a3a" stroke-width="2.5"><path d="M110 170l-34 26 30-8z"/><path d="M110 170l34 26-30-8z"/><rect x="104" y="170" width="12" height="80" rx="5"/></g>
+ <g class="org" data-id="stami" stroke="#b08a2a" stroke-width="3"><path d="M96 150q-12-40-24-60M124 150q12-40 24-60M100 150q-4-44-12-70M120 150q4-44 12-70" fill="none"/><g fill="#ffd25e"><ellipse cx="72" cy="88" rx="7" ry="5"/><ellipse cx="148" cy="88" rx="7" ry="5"/><ellipse cx="88" cy="78" rx="7" ry="5"/><ellipse cx="132" cy="78" rx="7" ry="5"/></g></g>
+ <g class="org" data-id="pistillo"><path d="M110 166c-14 0-16-20-6-24l3-64h6l3 64c10 4 8 24-6 24z" fill="#7ed36b" stroke="#3f9a3a" stroke-width="2.5"/><ellipse cx="110" cy="74" rx="9" ry="5" fill="#a3e08f" stroke="#3f9a3a" stroke-width="2"/></g></svg>`}
+const PIAN=[['Mercurio',4,'#b7a99a',1],['Venere',8,'#e8c27a',1],['Terra',8.5,'#3d8be0',1],['Marte',6,'#d0533a',1],['Giove',24,'#d9a46a',1],['Saturno',20,'#e7cf8a',1],['Urano',13,'#7fd6e0',2],['Nettuno',12.5,'#4a6be0',2]];
+function solarSVG(){let x=60,s='';PIAN.forEach(([n,r,c])=>{x+=r+16;s+=`<g class="org" data-id="${n}"><circle cx="${x}" cy="80" r="${Math.max(r+6,16)}" fill="transparent"/>${n==='Saturno'?`<ellipse cx="${x}" cy="80" rx="${r*1.9}" ry="${r*.55}" fill="none" stroke="#c9ad6a" stroke-width="4"/>`:''}<circle cx="${x}" cy="80" r="${r}" fill="${c}" stroke="rgba(0,0,0,.2)" stroke-width="1.5"/></g>`;x+=r+6});
+ return `<svg class="dia wide" viewBox="0 0 ${x+20} 160"><rect width="${x+20}" height="160" rx="16" fill="#141a3a"/>${[[30,20],[200,30],[320,140],[400,22],[520,130],[90,140],[250,120]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="1.5" fill="#fff"/>`).join('')}
+ <circle cx="0" cy="80" r="62" fill="#ffcf3a"/><circle cx="0" cy="80" r="70" fill="#ffcf3a" opacity=".3"/>${s}</svg>`}
+
+/* ---- generatori ---- */
+const GQ={stato:'In che stato si trova?',cond:"Conduce l'elettricità?",rifiuti:'In quale bidone va?',energia:"È un'energia rinnovabile?",catena:'Nella catena alimentare è un…',habitat:'Dove vive?'};
+const GROUPS_OF={materia:{1:['stato'],2:['stato','cond'],3:['stato','cond']},ambiente:{1:['rifiuti','habitat'],2:['rifiuti','habitat','energia','catena'],3:['energia','catena','habitat','rifiuti']}};
+const CLASSI=['mammifero','uccello','rettile','anfibio','pesce','insetto','aracnide','mollusco','crostaceo','anellide'],VERT=['mammifero','uccello','rettile','anfibio','pesce'];
+function qSC(cfg,used){const m=cfg.mode,d=cfg.diff,lv=ENLV[d],no=DIFF[d].opts;
+ const quiz=()=>{let p=SC.quiz.filter(x=>x.t===m&&x.lv<=lv&&!used.has(x));if(!p.length)p=SC.quiz.filter(x=>x.t===m&&x.lv<=lv);const x=pick(p);used.add(x);
+  return{k:'opt',stage:`<div class="probl" style="text-align:center">🔬 ${esc(x.q)}</div>`,text:'Scegli la risposta giusta',ans:x.ok,opts:pickDistinct(x.ok,[x.ko],Math.min(no,x.ko.length+1),y=>y).map(y=>({id:y,h:esc(y)})),explain:x.x,tag:m}};
+ const ord=()=>{const p=SC.ord.filter(x=>x.t===m&&x.lv<=lv);if(!p.length)return null;const o=pick(p),k=Math.min(o.it.length,{facile:3,medio:4,difficile:5}[d]);
+  const idx=shuffle([...o.it.keys()]).slice(0,k).sort((a,b)=>a-b),items=idx.map(i=>o.it[i]);
+  return{k:'ord',stage:`<div class="bigpic" style="font-size:min(16vh,90px)">🔢</div>`,text:o.q,items,explain:o.x+' Ordine: '+items.join(' › '),tag:m}};
+ const tap=()=>{let D,ids,f;if(m==='corpo'){D=bodySVG();ids=Object.keys(BODY).filter(k=>BODY[k]<=lv);f='Tocca '}else if(m==='piante'){if(d==='difficile'&&RND()<.5){D=flowerSVG();ids=Object.keys(FLOWER)}else{D=plantSVG();ids=Object.keys(PLANT).filter(k=>PLANT[k]<=lv)}f='Tocca '}else{D=solarSVG();ids=PIAN.filter(p=>p[3]<=lv).map(p=>p[0]);f='Tocca il pianeta '}
+  const a=pick(ids),art={cervello:'il ',cuore:'il ',polmoni:'i ',stomaco:'lo ',fegato:'il ',intestino:"l'",reni:'i ',vescica:'la ',trachea:'la ',radici:'le ',fusto:'il ',foglie:'le ',fiore:'il ',frutto:'il ',petali:'i ',sepali:'i ',stami:'gli ',pistillo:'il '}[a]||'';
+  return{k:'tap',stage:D,ans:a,text:`${f}<b>${art}${a}</b>`,explain:m==='spazio'?`${a} è il ${PIAN.findIndex(p=>p[0]===a)+1}° pianeta dal Sole`:`Ecco ${art}${a}!`,tag:m}};
+ const grp=()=>{const gs=GROUPS_OF[m][lv],g=pick(gs);let p=SC.gr.filter(x=>x.g===g&&x.lv<=lv&&!used.has(x));if(!p.length)p=SC.gr.filter(x=>x.g===g);const x=pick(p);used.add(x);
+  const cats=uniq(SC.gr.filter(y=>y.g===g).map(y=>y.c));const opts=cats.length<=no?cats:pickDistinct(x.c,[cats],no,y=>y);
+  return{k:'opt',stage:`<div class="bigpic" style="font-size:min(18vh,110px)">${x.e}</div><div class="bigword" style="font-size:clamp(24px,4vw,40px)">${esc(x.n)}</div>`,text:GQ[g],ans:x.c,opts:shuffle(opts).map(y=>({id:y,h:esc(y)})),explain:`${x.n[0].toUpperCase()+x.n.slice(1)}: ${x.c}`,tag:g}};
+ const ani=()=>{let p=SC.an.filter(x=>x.lv<=lv&&!used.has(x));if(!p.length)p=SC.an.filter(x=>x.lv<=lv);const x=pick(p);used.add(x);
+  const ks=['classe','classe',lv>=2?'vert':'classe'];if(x.al!=='-')ks.push('alim');if(x.r!=='-'&&lv>=2)ks.push('ripr');const k=pick(ks);
+  const st=`<div class="bigpic" style="font-size:min(20vh,120px)">${x.e}</div><div class="bigword" style="font-size:clamp(24px,4vw,40px)">${esc(x.n)}</div>`;
+  if(k==='classe'){const pool=lv===1&&VERT.includes(x.c)?VERT:CLASSI;return{k:'opt',stage:st,text:'A quale gruppo appartiene?',ans:x.c,opts:pickDistinct(x.c,[pool],no,y=>y).map(y=>({id:y,h:y})),explain:`${x.n[0].toUpperCase()+x.n.slice(1)}: è un ${x.c}`,ani:x}}
+  if(k==='vert'){const v=VERT.includes(x.c)?'vertebrato':'invertebrato';return{k:'opt',stage:st,text:'Vertebrato o invertebrato?',ans:v,opts:['vertebrato','invertebrato'].map(y=>({id:y,h:y})),explain:`${x.n[0].toUpperCase()+x.n.slice(1)}: ${v} (${x.c})`,ani:x}}
+  if(k==='alim')return{k:'opt',stage:st,text:'Che cosa mangia?',ans:x.al,opts:['erbivoro','carnivoro','onnivoro'].map(y=>({id:y,h:y})),explain:`${x.n[0].toUpperCase()+x.n.slice(1)}: ${x.al}`,ani:x};
+  return{k:'opt',stage:st,text:'Nasce da un uovo o dalla pancia della mamma?',ans:x.r,opts:[{id:'oviparo',h:'oviparo (dall\'uovo)'},{id:'viviparo',h:'viviparo (dalla pancia)'}],explain:`${x.n[0].toUpperCase()+x.n.slice(1)}: ${x.r}`,ani:x}};
+ const mix={corpo:[quiz,quiz,tap,tap,ord],animali:[ani,ani,ani,quiz,quiz,ord],piante:[quiz,quiz,tap,tap,ord],spazio:[quiz,quiz,tap,tap,ord],materia:[quiz,quiz,grp,grp,ord],ambiente:[grp,grp,grp,quiz,quiz,ord]}[m];
+ for(let t=0;t<10;t++){const q=pick(mix)();if(q)return q}return quiz()}
+
+function quizSC(cfg){MASC='sc';
+ const L=gameLayout();L.mapbox.classList.add('en','scm');const stage=document.createElement('div');stage.className='enstage';L.mapbox.prepend(stage);
+ L.quit.onclick=()=>cfg.challenge&&window.SFIDE?go(SFIDE.home):go(setupSC,cfg.mode);CUR={destroy(){}};
+ let qs=[];if(cfg.seed!=null)RND=seeded(cfg.seed);try{const used=new Set(),seen=new Set();for(let t=0;qs.length<(cfg.n||10)&&t<200;t++){const q=qSC(cfg,used);const key=q.k+q.text+(q.ans||'')+(q.items||'');if(seen.has(key))continue;seen.add(key);qs.push(q)}}finally{RND=Math.random}
+ const G=newState(cfg,qs.length);G.correct=0;G.ms=0;const timed=cfg.diff==='difficile',secs=25,maxT=DIFF[cfg.diff].tries;let q,t0,locked,tries,picked;
+ function next(){if(G.i>=G.total)return finish(G);q=qs[G.i];locked=false;tries=0;picked=[];progress(G,L);L.timer.innerHTML='';L.ptext.innerHTML=q.text;stage.innerHTML=q.stage;
+  if(q.k==='opt'){L.panel.innerHTML=`<div class="opts">${q.opts.map(o=>`<button class="opt" data-id="${esc(o.id)}">${o.h}</button>`).join('')}</div>`;
+   L.panel.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(locked)return;const ok=b.dataset.id===q.ans;b.classList.add(ok?'good':'bad');
+    L.panel.querySelectorAll('.opt').forEach(x=>{if(x.dataset.id===q.ans)x.classList.add('good');else if(x!==b)x.classList.add('dim')});result(ok)})}
+  else if(q.k==='tap'){L.panel.innerHTML=`<div class="hintbox">👆 Tocca sul disegno<br><span class="hearts">${'❤️'.repeat(maxT)}</span></div>`;
+   stage.querySelectorAll('.org').forEach(g=>g.onclick=()=>{if(locked)return;const id=g.dataset.id;
+    if(id===q.ans){g.classList.add('good');result(true);return}
+    tries++;SFX.ko();g.classList.add('bad');L.say(pick(MSG_KO),'sad');showName(g,id);setTimeout(()=>g.classList.remove('bad'),700);
+    const h=L.panel.querySelector('.hearts');if(h)h.textContent='❤️'.repeat(Math.max(0,maxT-tries))+'🤍'.repeat(Math.min(tries,maxT));
+    if(tries>=maxT){stage.querySelector(`.org[data-id="${q.ans}"]`).classList.add('good');result(false)}})}
+  else drawOrd();
+  t0=timed?startTimer(L,secs):performance.now()}
+ function showName(g,id){const sv=stage.querySelector('svg'),b=g.getBBox();const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('x',b.x+b.width/2);t.setAttribute('y',b.y-4);t.setAttribute('class','orgname');t.textContent=id;sv.appendChild(t);setTimeout(()=>t.remove(),1200)}
+ function drawOrd(){const sh=q.sh||(q.sh=shuffle(q.items));L.panel.innerHTML=`<div class="ord">${sh.map(it=>{const i=picked.indexOf(it);return `<button class="opt ordb ${i>=0?'on':''}" data-id="${esc(it)}"><span class="num">${i>=0?i+1:''}</span>${esc(it)}</button>`}).join('')}</div>`;
+  L.panel.querySelectorAll('.ordb').forEach(b=>b.onclick=()=>{if(locked)return;SFX.tap();const id=b.dataset.id,i=picked.indexOf(id);if(i>=0)picked=picked.slice(0,i);else picked.push(id);
+   if(picked.length===q.items.length){const ok=picked.every((x,i)=>x===q.items[i]);L.panel.innerHTML=`<div class="ord">${q.items.map((it,i)=>`<div class="opt ordb ${picked[i]===it?'good':'bad'}"><span class="num">${i+1}</span>${esc(it)}</div>`).join('')}</div>`;result(ok)}else drawOrd()})}
+ function result(ok){if(ok){award(G,L,tries,timed?timeBonus(t0,secs):0);stampSC(cfg.mode,q)}else{SFX.ko();miss(G,L,q.explain);L.say(pick(MSG_SHOW),'sad')}
+  locked=true;G.i++;G.ms+=Math.round(performance.now()-t0);if(ok&&!tries)G.correct++;progress(G,L);L.timer.innerHTML='';const h=L.panel.querySelector('.hintbox');if(h)h.remove();
+  if(q.k==='tap'){const g=stage.querySelector(`.org[data-id="${q.ans}"]`);if(g)showName(g,q.ans)}
+  L.panel.insertAdjacentHTML('beforeend',`<div class="learn"><span class="lp">${ok?'✅':'💡'}</span><div>${esc(q.explain)}</div></div>`);
+  const b=document.createElement('button');b.className='btn green avanti';b.textContent=G.i>=G.total?'Vedi il risultato 🏆':'Avanti ▶';b.onclick=()=>{SFX.tap();next()};L.panel.appendChild(b)}
+ later(next,250);
+}
+
+/* ---- il taccuino: animali conosciuti e risposte giuste per tema ---- */
+function stampSC(mode,q){const o=SAVE.scc=SAVE.scc||{a:{},n:{}};o.n[mode]=(o.n[mode]||0)+1;if(q.ani)o.a[q.ani.n]=1}
+function taccuino(){const o=SAVE.scc||{a:{},n:{}};
+ app.innerHTML=`<div class="screen scroll">${clouds()}<div class="wrap" style="z-index:1">
+  <div class="topnav"><button class="iconbtn" id="back">←</button><h2>🔬 Il mio taccuino</h2></div>
+  <div class="card" style="text-align:center;font-weight:800">Animali scoperti: <b style="font-size:24px">${Object.keys(o.a).length}</b> su ${SC.an.length}<br><small style="color:var(--soft)">Un animale si scopre rispondendo giusto a una domanda su di lui (Gli animali)</small></div>
+  <div class="pass">${SC.an.map(x=>`<div class="stamp ${o.a[x.n]?'full':'dim'}"><span class="dp">${o.a[x.n]?x.e:'❔'}</span><b>${o.a[x.n]?esc(x.n):'???'}</b><small>${o.a[x.n]?esc(x.c):''}</small></div>`).join('')}</div>
+  <div class="card" style="margin-top:16px"><h3>Risposte giuste</h3><div class="qn">${SCMODES.map(m=>`<div class="${(o.n[m.id]||0)>=10?'gold':o.n[m.id]?'on':''}"><span>${m.ico}</span><b>${o.n[m.id]||0}</b><small>${m.t}</small></div>`).join('')}</div></div>
  </div></div>`;
  app.querySelector('#back').onclick=()=>go(home)}
 
