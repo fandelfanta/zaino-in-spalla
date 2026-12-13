@@ -479,6 +479,18 @@ grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto auto;grid-t
 .mixtag{font-size:13px;font-weight:900;color:var(--soft);margin-bottom:2px}
 .world.mixb{background:linear-gradient(150deg,#ff9a5a,#e0435a 45%,#7a4fe0)}
 .worlds.conts.mixw{grid-template-columns:1fr!important}.worlds.conts.mixw .world{padding:22px 14px!important}.worlds.conts.mixw .wico{font-size:64px!important}.worlds.conts.mixw .world b{font-size:28px!important}.worlds.conts.mixw .world small{font-size:15px!important}
+
+/* ---- sfide senza internet ---- */
+.dh-big{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.dh-big button{border:0;border-radius:24px;padding:18px 12px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 6px 0 rgba(0,0,0,.18);font-weight:900;font-size:21px;text-align:center}
+.dh-big button:active{transform:translateY(4px)}
+.dh-big span{font-size:48px;line-height:1}.dh-big small{font-size:14px;font-weight:700;opacity:.95}
+.dh-big .d1{background:linear-gradient(150deg,#6fd67a,#2fa14a)}.dh-big .d2{background:linear-gradient(150deg,#ffb84d,#f08a24)}.dh-big .d3{background:linear-gradient(150deg,#ff7d8f,#e0435a)}.dh-big .d4{background:linear-gradient(150deg,#5a8dff,#3a5fe0)}
+.dvs{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.dres{background:#fff;border-radius:22px;padding:12px 18px;min-width:130px;text-align:center;box-shadow:0 5px 0 rgba(0,0,0,.12);color:var(--ink)}
+.dres.win{background:#fff1b8;outline:4px solid #ffcf3a}.dres b{font-size:20px}.dres .dsc{font-size:38px;font-weight:900}.dres small{color:var(--soft);font-weight:700}
+.dx{font-size:36px}.sf-vs{display:flex;align-items:center;justify-content:center;gap:16px}
+@media (max-width:520px){.dh-big button{font-size:17px;padding:14px 8px}.dh-big span{font-size:38px}.dres{min-width:110px;padding:10px}}
 </style>
 </head>
 <body>
@@ -1245,6 +1257,7 @@ function puzzle(cfg){MASC='geo';
 function finish(G){
  if(G.cfg.challenge&&window.SFIDE)return SFIDE.finish(G);
  if(G.cfg.mix&&MIX)return mixStep(G);
+ if(G.cfg.duel&&DUEL)return duelStep(G);
  const cfg=G.cfg,acc=G.acc/G.total,stars=acc>=.9?3:acc>=.7?2:acc>=.4?1:0;
  const key=`${cfg.w}|${cfg.mode}|${cfg.area||'-'}|${cfg.diff}`;const prev=SAVE.best[key]||0;const rec=stars>prev;
  const nx={facile:'medio',medio:'difficile'}[cfg.diff],wasOpen=nx?lvOpen(cfg.w,cfg.mode,nx):true;
@@ -2422,6 +2435,147 @@ function mixStep(G){if(CUR&&CUR.destroy)CUR.destroy();CUR=null;
  app.querySelector('#via').onclick=()=>{SFX.tap();mixGo()}}
 function mixEnd(){const M=MIX;MIX=null;
  finish({cfg:{w:'mix',mode:'mix',area:'-',diff:M.diff},total:M.total||1,acc:M.acc,score:M.score,bestStreak:M.bestStreak,missed:M.missed,correct:M.correct,ms:M.ms,noPts:true,T0:M.T0,k:1})}
+
+/* =========================================================
+   SFIDE SENZA INTERNET: a turno sullo stesso tablet, oppure con un codice da dettare
+   ========================================================= */
+let DUEL=null;
+const DTH=()=>(window.SFIDE&&SFIDE.themes)||[];
+const DQ=10;
+const mmssD=ms=>{const s=Math.round((ms||0)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function dHist(){try{return JSON.parse(localStorage.getItem('zaino_duelli')||'[]')}catch(e){return[]}}
+function dHistAdd(x){const h=dHist();h.unshift(Object.assign({when:Date.now()},x));try{localStorage.setItem('zaino_duelli',JSON.stringify(h.slice(0,30)))}catch(e){}}
+const meP=()=>({pid:PL.cur,nick:SAVE.name||'Io',av:SAVE.avatar||'🎒'});
+function dScreen(title,back,body){
+ app.innerHTML=`<div class="screen">${clouds()}<div class="wrap" style="z-index:1;max-width:760px"><div class="topnav"><button class="iconbtn" id="dback">←</button><h2>${title}</h2></div>${body}</div></div>`;
+ app.querySelector('#dback').onclick=()=>{SFX.tap();back()}}
+
+function duelHub(){DUEL=null;MASC=['en','st','ma','it','sc'].includes(SAVE.mat)?SAVE.mat:'geo';
+ const H=dHist().slice(0,6),T=DTH();
+ const row=h=>{const th=T[h.th]||{ico:'⚔️',t:''};if(!h.b)return `<div class="sf-row"><span class="av">🔢</span><span>Codice <b>${esc(h.code)}</b><small style="display:block;color:var(--soft);font-size:14px">${th.ico} ${esc(th.t)} · ${esc(h.a.nick)} ${h.a.c}/${DQ}</small></span></div>`;
+  const w=h.a.c>h.b.c||(h.a.c===h.b.c&&h.a.ms<h.b.ms)?0:h.b.c>h.a.c||(h.a.c===h.b.c&&h.b.ms<h.a.ms)?1:-1;
+  return `<div class="sf-row"><span class="av">${w<0?'🤝':'🏆'}</span><span>${esc(h.a.av)} ${esc(h.a.nick)} <b>${h.a.c}</b> – <b>${h.b.c}</b> ${esc(h.b.nick)} ${esc(h.b.av)}<small style="display:block;color:var(--soft);font-size:14px">${th.ico} ${esc(th.t)}${w>=0?' · ha vinto '+esc([h.a,h.b][w].nick):''}</small></span></div>`};
+ dScreen('⚔️ Sfide',()=>go(home),`
+  <div class="dh-big">
+   <button class="d1" id="loc"><span>👫</span>Sullo stesso tablet<small>Giocate a turno con le stesse domande</small></button>
+   <button class="d2" id="mk"><span>🔢</span>Sfida con un codice<small>Giochi tu e detti il codice a un amico</small></button>
+   <button class="d3" id="in"><span>🎟️</span>Ho un codice<small>Gioca la sfida che ti hanno dato</small></button>
+   <button class="d4" id="on"><span>🌐</span>Sfide online<small>Sfida della settimana e classifiche (serve internet)</small></button></div>
+  <div class="card"><h3>📜 Ultime sfide</h3><div class="sf-list" style="display:flex;flex-direction:column;gap:8px">${H.map(row).join('')||'<p class="sf-note" style="margin:0;text-align:center">Ancora nessuna sfida: lancia la prima!</p>'}</div>
+   <p class="sf-note" style="text-align:center">${DQ} domande uguali per tutti: vince chi ne indovina di più; a parità, il più veloce. Funziona anche senza internet.</p></div>`);
+ app.querySelector('#loc').onclick=()=>{SFX.tap();go(duelPick)};
+ app.querySelector('#mk').onclick=()=>{SFX.tap();go(duelTheme,'code',null)};
+ app.querySelector('#in').onclick=()=>{SFX.tap();go(duelCodeEnter,'')};
+ app.querySelector('#on').onclick=()=>{SFX.tap();if(window.SFIDE)go(SFIDE.home)}}
+
+/* scelta dell'avversario sullo stesso tablet: un altro giocatore del tablet o un ospite */
+function duelPick(){const me=meP();const others=PL.list.filter(p=>p.pid!==PL.cur);
+ dScreen('👫 Contro chi giochi?',()=>go(duelHub),`<div class="card"><h3>${esc(me.av)} ${esc(me.nick)} sfida…</h3><div style="display:flex;flex-direction:column;gap:10px">
+  ${others.map(p=>`<button class="sf-squad" data-p="${p.pid}"><span style="font-size:34px">${esc(p.avatar||'🎒')}</span><span>${esc(p.nick||'Giocatore')}<small>gioca su questo tablet</small></span><span class="go">›</span></button>`).join('')}
+  <div class="sf-squad" style="cursor:default"><span style="font-size:34px">👤</span><span style="flex:1">Un amico ospite<input class="sf-input" id="gn" maxlength="16" placeholder="Come si chiama?" autocomplete="off" style="font-size:19px;padding:8px 10px;margin-top:6px"></span><button class="btn green small" id="gok">›</button></div></div>
+  <p class="sf-note" style="text-align:center">Gioca prima ${esc(me.nick)}, poi passate il tablet.</p></div>`);
+ app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{SFX.tap();const p=PL.list.find(x=>x.pid===b.dataset.p);go(duelTheme,'local',{pid:p.pid,nick:p.nick||'Giocatore',av:p.avatar||'🎒'})});
+ const gok=()=>{const n=app.querySelector('#gn').value.trim().slice(0,16);if(n.length<2){app.querySelector('#gn').focus();return}SFX.tap();go(duelTheme,'local',{pid:null,nick:n,av:AVS[Math.random()*AVS.length|0]})};
+ app.querySelector('#gok').onclick=gok;app.querySelector('#gn').onkeydown=e=>{if(e.key==='Enter')gok()}}
+
+/* argomento e livello */
+function duelTheme(kind,opp){const T=DTH();let lv=SAVE.dLv||'medio';
+ dScreen(kind==='code'?'🔢 Sfida con un codice':'👫 '+esc(meP().nick)+' contro '+esc(opp.nick),()=>go(kind==='code'?duelHub:duelPick),`
+  <div class="card"><h3>Livello</h3><div class="chips" id="lv">${['facile','medio','difficile'].map(k=>`<button class="chip ${k===lv?'on':''}" data-l="${k}">${DIFF[k].ico} ${DIFF[k].n}</button>`).join('')}</div></div>
+  <div class="card"><h3>Su cosa vi sfidate?</h3><div style="display:flex;flex-direction:column;gap:10px"><button class="sf-squad" data-t="r"><span style="font-size:30px">🎲</span><span>A sorpresa<small>Un argomento a caso</small></span><span class="go">›</span></button>
+  ${T.map((th,i)=>`<button class="sf-squad" data-t="${i}"><span style="font-size:30px">${th.ico}</span><span>${esc(th.t)}</span><span class="go">›</span></button>`).join('')}</div></div>`);
+ app.querySelectorAll('#lv .chip').forEach(c=>c.onclick=()=>{SFX.tap();lv=c.dataset.l;SAVE.dLv=lv;save();app.querySelectorAll('#lv .chip').forEach(x=>x.classList.toggle('on',x===c))});
+ app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{SFX.tap();const t=b.dataset.t==='r'?Math.random()*T.length|0:+b.dataset.t;
+  DUEL={kind,th:t,diff:lv,seed:Math.random()*262144|0,players:kind==='local'?[meP(),opp]:[meP()],i:0,res:[]};duelTurn()})}
+function duelCfg2(){const th=DTH()[DUEL.th];return Object.assign({diff:'medio',area:'-'},th.cfg,{diff:DUEL.diff,n:DQ,tries:1,seed:DUEL.seed,duel:1})}
+function duelTurn(){const p=DUEL.players[DUEL.i],th=DTH()[DUEL.th];
+ app.innerHTML=`<div class="screen end">${clouds()}<div class="wrap"><div style="font-size:90px;line-height:1">${esc(p.av)}</div>
+  <h2 style="margin:0">${DUEL.i?'Passa il tablet a '+esc(p.nick)+'!':'Tocca a '+esc(p.nick)+'!'}</h2>
+  <div class="pill">${th.ico} ${esc(th.t)} · ${DIFF[DUEL.diff].ico} ${DIFF[DUEL.diff].n}</div>
+  <p class="sf-note" style="color:#fff;font-size:17px">${DQ} domande, una sola risposta per domanda.${DUEL.i?' Non guardare il punteggio di prima!':''}</p>
+  <div class="row"><button class="btn green" id="go">${DUEL.i?'Sono pronto/a ▶':'Inizia ▶'}</button><button class="btn white" id="no">Annulla</button></div></div></div>`;
+ app.querySelector('#no').onclick=()=>{SFX.tap();go(duelHub)};
+ app.querySelector('#go').onclick=()=>{SFX.tap();const c=duelCfg2();
+  loadFor(c).then(()=>{go(gameFor(c),c);const q=document.getElementById('quit');if(q)q.onclick=()=>{if(confirm('Vuoi lasciare la sfida?'))go(duelHub)};
+   const pr=document.querySelector('.prompt');if(pr)pr.insertAdjacentHTML('afterbegin',`<div class="mixtag">⚔️ ${esc(p.av)} ${esc(p.nick)}${DUEL.vs?' contro '+esc(DUEL.vs.av)+' '+esc(DUEL.vs.nick):''}</div>`)})
+  .catch(()=>alert('Non riesco a caricare questo argomento: riprova.'))}}
+/* i punti vanno a chi ha giocato, anche se è un altro giocatore del tablet */
+function addPtsTo(pid,G){if(!pid)return;if(pid===PL.cur){addPts(G);save();return}
+ try{const k='zaino_save_'+pid,o=JSON.parse(localStorage.getItem(k)||'{}');const m=matOf(G.cfg);o.ptsM=o.ptsM||{geo:o.pts||0};o.ptsM[m]=(o.ptsM[m]||0)+G.score;o.pts=(o.pts||0)+G.score;localStorage.setItem(k,JSON.stringify(o));
+  const e=PL.list.find(x=>x.pid===pid);if(e){e.pts=o.pts;savePL()}}catch(e){}}
+function duelStep(G){if(CUR&&CUR.destroy)CUR.destroy();CUR=null;dragLayer.innerHTML='';
+ const p=DUEL.players[DUEL.i];DUEL.res[DUEL.i]={c:G.correct||0,t:G.total,ms:G.ms||0,missed:uniq(G.missed)};addPtsTo(p.pid,G);
+ if(DUEL.kind==='local'&&DUEL.i===0){DUEL.i=1;return duelTurn()}
+ if(DUEL.kind==='code')return duelCodeShow();
+ duelResult()}
+function winnerOf(a,b){return a.c>b.c||(a.c===b.c&&a.ms<b.ms)?0:b.c>a.c||(a.c===b.c&&b.ms<a.ms)?1:-1}
+function duelResult(){const [A,B]=DUEL.players,[ra,rb]=DUEL.res,w=winnerOf(ra,rb),th=DTH()[DUEL.th];
+ dHistAdd({th:DUEL.th,a:{nick:A.nick,av:A.av,c:ra.c,ms:ra.ms},b:{nick:B.nick,av:B.av,c:rb.c,ms:rb.ms}});
+ const col=(p,r,i)=>`<div class="dres${w===i?' win':''}"><div style="font-size:56px">${esc(p.av)}</div><b>${esc(p.nick)}</b><div class="dsc">${r.c}/${DQ}</div><small>in ${mmssD(r.ms)}</small>${w===i?'<div>🏆</div>':''}</div>`;
+ const title=w<0?'🤝 Pareggio perfetto!':`🏆 Ha vinto ${esc([A,B][w].nick)}!`,pair=ra.c===rb.c&&w>=0?'<p class="sf-note" style="color:#fff">Stesse risposte giuste: vince chi è stato più veloce.</p>':'';
+ MASC=matOf(duelCfg2());
+ app.innerHTML=`<div class="screen end">${clouds()}<div class="wrap">${mascot('happy',100)}<h2 style="margin:0">${title}</h2>${pair}
+  <div class="dvs">${col(A,ra,0)}<div class="dx">⚔️</div>${col(B,rb,1)}</div><div class="pill">${th.ico} ${esc(th.t)}</div>
+  <div class="row"><button class="btn green" id="re">🔁 Rivincita</button><button class="btn white" id="ok">⚔️ Sfide</button></div></div></div>`;
+ SFX.win();confetti();
+ app.querySelector('#re').onclick=()=>{SFX.tap();DUEL={kind:'local',th:DUEL.th,diff:DUEL.diff,seed:Math.random()*262144|0,players:[B,A],i:0,res:[]};duelTurn()};
+ app.querySelector('#ok').onclick=()=>{SFX.tap();go(duelHub)}}
+
+/* ---- codice della sfida: argomento, livello, domande, risultato e animale in 10 caratteri ---- */
+const B32='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+const DF=[['t',5],['d',2],['s',18],['c',4],['m',10],['a',5]];
+const dBits=o=>DF.map(([k,n])=>Math.max(0,Math.min(o[k],2**n-1)).toString(2).padStart(n,'0')).join('');
+const dSum=o=>hashStr('zaino'+dBits(o))%64;
+function dEncode(o){const bits=dBits(o)+dSum(o).toString(2).padStart(6,'0');
+ let s='';for(let i=0;i<50;i+=5)s+=B32[parseInt(bits.slice(i,i+5),2)];return s.slice(0,5)+'-'+s.slice(5)}
+function dDecode(code){const c=String(code).toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==10)return null;let bits='';
+ for(const ch of c){const v=B32.indexOf(ch);if(v<0)return null;bits+=v.toString(2).padStart(5,'0')}
+ const o={};let p=0;for(const [k,n] of DF){o[k]=parseInt(bits.slice(p,p+n),2);p+=n}
+ if(parseInt(bits.slice(p,p+6),2)!==dSum(o)||o.t>=DTH().length||o.d>2||o.c>DQ)return null;return o}
+const DLV=['facile','medio','difficile'];
+function duelCodeShow(){const r=DUEL.res[0],p=DUEL.players[0],th=DTH()[DUEL.th];
+ if(DUEL.from){return duelCodeResult()}
+ const code=dEncode({t:DUEL.th,d:DLV.indexOf(DUEL.diff),s:DUEL.seed,c:r.c,m:Math.round(r.ms/1000),a:Math.max(0,AVS.indexOf(p.av))});
+ dHistAdd({th:DUEL.th,code,a:{nick:p.nick,av:p.av,c:r.c,ms:r.ms},b:null});
+ app.innerHTML=`<div class="screen end">${clouds()}<div class="wrap">${mascot('happy',100)}<h2 style="margin:0">${r.c}/${DQ} in ${mmssD(r.ms)}</h2>
+  <div class="card" style="text-align:center;margin:0"><h3>Ecco il codice della tua sfida</h3><div class="sf-code" style="font-size:38px;letter-spacing:4px">${code}</div>
+   <p class="sf-note">Dettalo o scrivilo al tuo amico. Lui apre Zaino in Spalla, va in <b>Sfide → Ho un codice</b> e gioca le tue stesse domande, anche senza internet.</p>
+   ${navigator.share?'<button class="btn small" id="sh">📤 Condividi</button>':''}</div>
+  <div class="row"><button class="btn green" id="ok">⚔️ Sfide</button></div></div></div>`;
+ SFX.win();
+ const sh=app.querySelector('#sh');if(sh)sh.onclick=()=>{navigator.share({title:'Zaino in Spalla',text:`${p.av} ${p.nick} ti sfida su Zaino in Spalla 🎒 (${th.t}): ho fatto ${r.c}/${DQ}! Codice sfida: ${code}`,url:location.origin+location.pathname+'?sfida='+code.replace('-','')}).catch(()=>{})};
+ app.querySelector('#ok').onclick=()=>{SFX.tap();go(duelHub)}}
+function duelCodeEnter(pre){
+ dScreen('🎟️ Ho un codice',()=>go(duelHub),`<div class="card" style="text-align:center"><h3>Scrivi il codice della sfida</h3>
+  <input class="sf-input" id="cd" maxlength="11" placeholder="ABCDE-FGHJK" value="${esc(pre||'')}" autocomplete="off" style="letter-spacing:4px;text-transform:uppercase">
+  <div id="derr"></div><p class="sf-note">Sono 10 caratteri: lettere e numeri dal 2 al 9 (non ci sono 0, 1, O e I).</p>
+  <div class="row" style="margin-top:12px"><button class="btn green" id="ok">Vediamo! ▶</button></div></div>`);
+ const inp=app.querySelector('#cd');
+ inp.oninput=()=>{const v=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,10);inp.value=v.length>5?v.slice(0,5)+'-'+v.slice(5):v};
+ const ok=()=>{const o=dDecode(inp.value);if(!o){SFX.ko();app.querySelector('#derr').innerHTML='<div class="sf-err">Codice sbagliato: controlla le lettere 🔍</div>';return}SFX.tap();go(duelCodeIntro,o)};
+ app.querySelector('#ok').onclick=ok;inp.onkeydown=e=>{if(e.key==='Enter')ok()};if(!pre)inp.focus()}
+function duelCodeIntro(o){const th=DTH()[o.t],av=AVS[o.a]||'🎒',diff=DLV[o.d];
+ dScreen('🎟️ Sfida ricevuta',()=>go(duelCodeEnter,''),`<div class="card" style="text-align:center"><div class="sf-vs" style="font-size:60px">${av} <span style="font-size:34px">⚔️</span> ${esc(SAVE.avatar||'🎒')}</div>
+  <h3 style="font-size:24px">Ti hanno sfidato!</h3><p style="font-size:20px;font-weight:800;margin:6px 0">${th.ico} ${esc(th.t)} · ${DIFF[diff].ico} ${DIFF[diff].n}</p>
+  <p class="sf-note" style="font-size:17px">Il tuo amico ha risposto giusto a <b>${o.c}</b> domande su ${DQ} in ${mmssD(o.m*1000)}. Riesci a fare meglio?</p>
+  <div class="row" style="margin-top:12px"><button class="btn green" id="go">▶️ Accetta e gioca!</button></div></div>`);
+ app.querySelector('#go').onclick=()=>{SFX.tap();DUEL={kind:'code',from:o,th:o.t,diff,seed:o.s,players:[meP()],vs:{nick:'il tuo amico',av},i:0,res:[]};duelTurn()}}
+function duelCodeResult(){const o=DUEL.from,r=DUEL.res[0],me=DUEL.players[0],av=AVS[o.a]||'🎒',th=DTH()[o.t];
+ const a={c:o.c,ms:o.m*1000},w=winnerOf(r,a);
+ dHistAdd({th:o.t,a:{nick:me.nick,av:me.av,c:r.c,ms:r.ms},b:{nick:'Amico',av,c:o.c,ms:o.m*1000}});
+ const title=w===0?'🏆 Hai vinto la sfida!':w===1?'😅 Questa volta ha vinto il tuo amico':'🤝 Pareggio perfetto!';
+ app.innerHTML=`<div class="screen end">${clouds()}<div class="wrap">${mascot(w===1?'sad':'happy',100)}<h2 style="margin:0">${title}</h2>
+  <div class="dvs"><div class="dres${w===0?' win':''}"><div style="font-size:56px">${esc(me.av)}</div><b>${esc(me.nick)}</b><div class="dsc">${r.c}/${DQ}</div><small>in ${mmssD(r.ms)}</small></div><div class="dx">⚔️</div>
+   <div class="dres${w===1?' win':''}"><div style="font-size:56px">${av}</div><b>Amico</b><div class="dsc">${o.c}/${DQ}</div><small>in ${mmssD(o.m*1000)}</small></div></div>
+  <div class="pill">${th.ico} ${esc(th.t)}</div>
+  ${r.missed.length?`<div class="review"><h3>📚 Da ripassare</h3><div class="chips" style="justify-content:center">${r.missed.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div></div>`:''}
+  <div class="row"><button class="btn green" id="re">🔢 Sfidalo tu</button><button class="btn white" id="ok">⚔️ Sfide</button></div></div></div>`;
+ if(w===0){SFX.win();confetti()}
+ app.querySelector('#re').onclick=()=>{SFX.tap();go(duelTheme,'code',null)};
+ app.querySelector('#ok').onclick=()=>{SFX.tap();go(duelHub)}}
+/* link facoltativo: ?sfida=CODICE apre direttamente la sfida */
+addEventListener('load',()=>{const c=new URLSearchParams(location.search).get('sfida');if(!c)return;history.replaceState(null,'',location.pathname);
+ if(SAVE.name)setTimeout(()=>go(duelCodeEnter,c.toUpperCase().slice(0,5)+'-'+c.toUpperCase().slice(5,10)),50)});
 
 function passport(){
  if(!window.MONDO){app.innerHTML=`<div class="screen">${clouds()}<div class="wrap" style="z-index:1"><div class="card" style="text-align:center">⏳ Apro il passaporto…</div></div></div>`;
