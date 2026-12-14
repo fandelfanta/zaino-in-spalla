@@ -42,7 +42,7 @@ const THEMES=[
  {t:'Storia antica',ico:'🏛️',cfg:{w:'st',mode:'quiz',area:'Tutto'}},
  {t:'Linea del tempo',ico:'⏳',cfg:{w:'st',mode:'tempo',area:'Tutto'}},
  {t:'Parole inglesi',ico:'💂',cfg:{w:'en',mode:'parole',area:'Tutto'}},
- {t:'Grammatica',ico:'🏷️',cfg:{w:'it',mode:'gram',area:'-'}},
+ {t:'Grammatica',ico:'🏷️',cfg:{w:'ita',mode:'gram',area:'-'}},
  {t:'Calcolo veloce',ico:'⚡',cfg:{w:'ma',mode:'calc',area:'Tutto'}},
  {t:'Animali',ico:'🐾',cfg:{w:'sc',mode:'animali',area:'-'}}];
 const NQ=12;

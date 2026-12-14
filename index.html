@@ -533,6 +533,7 @@ if(!PL.list||!PL.list.length){const pid=newPid();PL={cur:pid,list:[{pid}]};
 if(!PL.list.some(p=>p.pid===PL.cur))PL.cur=PL.list[0].pid;
 let SAVE;
 function loadSave(){SAVE={name:'',avatar:'',pts:0,best:{},stamps:{},mute:false};try{Object.assign(SAVE,JSON.parse(localStorage.getItem('zaino_save_'+PL.cur)||'{}'))}catch(e){}
+ for(const k of Object.keys(SAVE.best||{})){const m=k.split('|');if(m[0]==='it'&&['gram','verbi','ort','logica','par'].includes(m[1])){SAVE.best['ita'+k.slice(2)]=Math.max(SAVE.best['ita'+k.slice(2)]||0,SAVE.best[k]);delete SAVE.best[k]}}
  if(!SAVE.ptsM)SAVE.ptsM={geo:SAVE.pts||0,st:0,en:0,ma:0};}
 loadSave();
 function save(){try{localStorage.setItem('zaino_save_'+PL.cur,JSON.stringify(SAVE))}catch(e){}
@@ -548,7 +549,7 @@ const RANKS_IT=[[0,'🐣',['Prime parole','Prime parole']],[150,'✏️',['Picco
 const RANKS_SC=[[0,'🔍',['Curiosa','Curioso']],[150,'🌱',['Giardiniera','Giardiniere']],[500,'🐸',['Naturalista','Naturalista']],[1200,'🧪',['Chimica','Chimico']],[2500,'🔭',['Astronoma','Astronomo']],[5000,'👑',['Regina della scienza','Re della scienza']]];
 const RK={geo:RANKS,st:RANKS_ST,en:RANKS_EN,ma:RANKS_MA,it:RANKS_IT,sc:RANKS_SC},MATN={geo:'geografia',st:'storia',en:'inglese',ma:'matematica',it:'italiano',sc:'scienze'};
 /* punti: SAVE.pts è il totale, SAVE.ptsM quelli di ogni materia */
-const matOf=cfg=>cfg.w==='sc'?'sc':cfg.w==='it'?'it':cfg.w==='ma'?'ma':cfg.w==='en'?'en':cfg.w==='st'||cfg.w==='stm'?'st':'geo';
+const matOf=cfg=>cfg.w==='sc'?'sc':cfg.w==='ita'?'it':cfg.w==='ma'?'ma':cfg.w==='en'?'en':cfg.w==='st'||cfg.w==='stm'?'st':'geo';
 function addPts(G){const m=matOf(G.cfg);SAVE.ptsM[m]=(SAVE.ptsM[m]||0)+G.score;SAVE.pts+=G.score}
 function rank(p,T){T=T||RANKS;let i=0;while(i+1<T.length&&p>=T[i+1][0])i++;const r=T[i],n=T[i+1];
  return{ico:r[1],t:gx(...r[2]),next:n?n[0]:null,pct:n?Math.round((p-r[0])/(n[0]-r[0])*100):100}}
@@ -936,7 +937,7 @@ const CN={AF:{n:'Africa',short:'Africa',ico:'🦁',art:"l'Africa",sub:'54 nazion
  SA:{n:'America del Sud',short:'Sud America',ico:'🦜',art:"il Sud America",sub:'12 nazioni',bg:'linear-gradient(150deg,#6fd67a,#2fa14a)'},
  OC:{n:'Oceania',short:'Oceania',ico:'🦘',art:"l'Oceania",sub:'14 nazioni',bg:'linear-gradient(150deg,#41d1c0,#13a08f)'}};
 const UNLOCK={SA:5,NA:10,OC:15,AF:20,AS:25,mo:30};
-function starTot(){let s=0;for(const k in SAVE.best)if(!k.startsWith('en|')&&!k.startsWith('ma|')&&!k.startsWith('it|')&&!k.startsWith('sc|')&&!k.startsWith('mix|')&&!/^stm?\|/.test(k))s+=SAVE.best[k]||0;return s}
+function starTot(){let s=0;for(const k in SAVE.best)if(!k.startsWith('en|')&&!k.startsWith('ma|')&&!k.startsWith('ita|')&&!k.startsWith('sc|')&&!k.startsWith('mix|')&&!/^stm?\|/.test(k))s+=SAVE.best[k]||0;return s}
 function starST(){let s=0;for(const k in SAVE.best)if(/^stm?\|/.test(k))s+=SAVE.best[k]||0;return s}
 function starEN(){let s=0;for(const k in SAVE.best)if(k.startsWith('en|'))s+=SAVE.best[k]||0;return s}
 const isOpen=w=>SAVE.tutto||starTot()>=(UNLOCK[w]||0);
@@ -1283,8 +1284,8 @@ function finish(G){
  </div></div>`;
  app.querySelectorAll('.stars span').forEach((s,i)=>{if(i<stars)later(()=>{s.classList.add('on');SFX.pick()},400+i*350)});
  later(()=>{if(stars>=2){SFX.win();confetti()}},400+stars*350);
- app.querySelector('#again').onclick=()=>cfg.w==='mix'?startMix(cfg.diff):go(cfg.w==='sc'?quizSC:cfg.w==='it'?quizIT:cfg.w==='ma'?quizMA:cfg.w==='st'?quizST:cfg.w==='en'?quizEN:cfg.mode==='puzzle'||cfg.mode==='regioni'?puzzle:cfg.mode==='fordina'?ordina:quiz,cfg);
- app.querySelector('#menu').onclick=()=>cfg.w==='mix'?go(setupMix):cfg.w==='sc'?go(setupSC,cfg.mode):cfg.w==='it'?go(setupIT,cfg.mode):cfg.w==='ma'?go(setupMA,cfg.mode):cfg.w==='st'||cfg.w==='stm'?go(setupST,cfg.mode):cfg.w==='en'?go(setupEN,cfg.mode):go(world,wOf(cfg));
+ app.querySelector('#again').onclick=()=>cfg.w==='mix'?startMix(cfg.diff):go(cfg.w==='sc'?quizSC:cfg.w==='ita'?quizIT:cfg.w==='ma'?quizMA:cfg.w==='st'?quizST:cfg.w==='en'?quizEN:cfg.mode==='puzzle'||cfg.mode==='regioni'?puzzle:cfg.mode==='fordina'?ordina:quiz,cfg);
+ app.querySelector('#menu').onclick=()=>cfg.w==='mix'?go(setupMix):cfg.w==='sc'?go(setupSC,cfg.mode):cfg.w==='ita'?go(setupIT,cfg.mode):cfg.w==='ma'?go(setupMA,cfg.mode):cfg.w==='st'||cfg.w==='stm'?go(setupST,cfg.mode):cfg.w==='en'?go(setupEN,cfg.mode):go(world,wOf(cfg));
 }
 
 /* =========================================================
@@ -2120,8 +2121,8 @@ const LOG={sog:'soggetto',pv:'predicato verbale',pn:'predicato nominale',ogg:'co
  tem:'compl. di tempo',mez:'compl. di mezzo',comp:'compl. di compagnia',mod:'compl. di modo',cau:'compl. di causa',age:"compl. d'agente",app:'apposizione'};
 function itHome(){
  return `<h2 class="gtitle" style="margin:6px 0 -6px;text-align:center">🐱 Parole e grammatica <small style="font-size:.7em;opacity:.8">· ⭐ ${starIT()}</small></h2>
- <div class="worlds conts ma">${ITMODES.map(m=>`<button class="world ct" data-it="${m.id}" style="background:${m.bg}"><span class="wico">${m.ico}</span><b>${m.t}</b><small>${m.d}${m.id==='regole'?'':' '+starsTxt(bestFor('it',m.id))}</small></button>`).join('')}</div>`}
-function starIT(){let s=0;for(const k in SAVE.best)if(k.startsWith('it|'))s+=SAVE.best[k]||0;return s}
+ <div class="worlds conts ma">${ITMODES.map(m=>`<button class="world ct" data-it="${m.id}" style="background:${m.bg}"><span class="wico">${m.ico}</span><b>${m.t}</b><small>${m.d}${m.id==='regole'?'':' '+starsTxt(bestFor('ita',m.id))}</small></button>`).join('')}</div>`}
+function starIT(){let s=0;for(const k in SAVE.best)if(k.startsWith('ita|'))s+=SAVE.best[k]||0;return s}
 
 let IT2=null;
 function loadItaliano(){const parse=()=>{if(IT2)return;const I=window.ITALIANO;
@@ -2139,12 +2140,12 @@ function setupIT(mode){
  const M=ITMODES.find(m=>m.id===mode),ar=AREAS_IT[mode];let sel=ar?(SAVE.itA&&ar.includes(SAVE.itA)?SAVE.itA:ar[0]):'-';
  const top=`<div class="topnav"><button class="iconbtn" id="back">←</button><h2>${M.ico} ${M.t}</h2></div>`;
  if(ar)app.innerHTML=`<div class="screen">${clouds()}<div class="wrap" style="z-index:1">${top}
-  <div class="pzgrid"><div class="card"><h3>Che cosa vuoi giocare?</h3><div class="chips th">${ar.map((a,i)=>`<button class="chip ${i===0?'big':''} ${a===sel?'on':''}" data-a="${a}">${esc(a)}${bestArea('it',mode,a)}</button>`).join('')}</div></div>
+  <div class="pzgrid"><div class="card"><h3>Che cosa vuoi giocare?</h3><div class="chips th">${ar.map((a,i)=>`<button class="chip ${i===0?'big':''} ${a===sel?'on':''}" data-a="${a}">${esc(a)}${bestArea('ita',mode,a)}</button>`).join('')}</div></div>
   <div class="card" style="text-align:center"><h3>Scegli il livello</h3><div id="dd"></div></div></div></div></div>`;
  else app.innerHTML=`<div class="screen">${clouds()}<div class="wrap" style="z-index:1">${top}<div class="diffwrap"><div class="card"><h3>Scegli il livello</h3><div id="dd"></div></div></div></div></div>`;
  app.querySelector('#back').onclick=()=>go(home);
- const draw=()=>{const dd=app.querySelector('#dd');dd.innerHTML=diffButtons('it',mode,sel,DESC_IT[mode]);
-  dd.querySelectorAll('.diff').forEach(b=>b.onclick=()=>{SFX.tap();go(quizIT,{w:'it',mode,diff:b.dataset.d,area:sel})})};draw();
+ const draw=()=>{const dd=app.querySelector('#dd');dd.innerHTML=diffButtons('ita',mode,sel,DESC_IT[mode]);
+  dd.querySelectorAll('.diff').forEach(b=>b.onclick=()=>{SFX.tap();go(quizIT,{w:'ita',mode,diff:b.dataset.d,area:sel})})};draw();
  app.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{SFX.tap();sel=c.dataset.a;SAVE.itA=sel;save();app.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));draw()});
 }
 function regoleIT(){
@@ -2397,8 +2398,8 @@ function taccuino(){const o=SAVE.scc||{a:{},n:{}};
  </div></div>`;
  app.querySelector('#back').onclick=()=>go(home)}
 
-function gameFor(cfg){return {st:quizST,en:quizEN,it:quizIT,ma:quizMA,sc:quizSC}[cfg.w]||(cfg.mode==='fordina'?ordina:quiz)}
-function loadFor(cfg){const w=cfg.w;return w==='mo'?loadMondo():w==='stm'?loadStoria().then(loadSTM):isFis(w)?loadFisica(w):w==='st'?loadStoria():w==='en'?loadInglese():w==='it'?loadItaliano():w==='sc'?loadScienze():Promise.resolve()}
+function gameFor(cfg){return {st:quizST,en:quizEN,ita:quizIT,ma:quizMA,sc:quizSC}[cfg.w]||(cfg.mode==='fordina'?ordina:quiz)}
+function loadFor(cfg){const w=cfg.w;return w==='mo'?loadMondo():w==='stm'?loadStoria().then(loadSTM):isFis(w)?loadFisica(w):w==='st'?loadStoria():w==='en'?loadInglese():w==='ita'?loadItaliano():w==='sc'?loadScienze():Promise.resolve()}
 /* =========================================================
    MIX: due domande per ogni materia, in ordine sparso
    ========================================================= */
@@ -2407,7 +2408,7 @@ const MIXN=2;
 const MIXSEG=[
  d=>({mat:'geo',ico:'🌍',n:'Geografia',cfg:d==='difficile'?{w:'mo',mode:pick(['nazione','capitali','bandiere']),area:'Tutto il mondo'}:{w:'eu',mode:pick(['trova','nazione','capitali','bandiere']),area:'-'}}),
  d=>({mat:'st',ico:'🏛️',n:'Storia',cfg:{w:'st',mode:pick(['quiz','tempo']),area:'Tutto'}}),
- d=>({mat:'it',ico:'📝',n:'Italiano',cfg:(m=>({w:'it',mode:m,area:m==='par'?'Tutto':'-'}))(pick(['gram','verbi','ort','logica','par']))}),
+ d=>({mat:'it',ico:'📝',n:'Italiano',cfg:(m=>({w:'ita',mode:m,area:m==='par'?'Tutto':'-'}))(pick(['gram','verbi','ort','logica','par']))}),
  d=>({mat:'en',ico:'💂',n:'Inglese',cfg:{w:'en',mode:'parole',area:'Tutto'}}),
  d=>({mat:'ma',ico:'🔢',n:'Matematica',cfg:(m=>({w:'ma',mode:m,area:m==='tab'?'Tutte':m==='calc'?'Tutto':'-'}))(pick(['tab','calc','fra','geo','mis','pro']))}),
  d=>({mat:'sc',ico:'🔬',n:'Scienze',cfg:{w:'sc',mode:pick(['corpo','animali','piante','spazio','materia','ambiente']),area:'-'}})];
